@@ -33,7 +33,20 @@ jobs:
       - name: Build Release
         run: cmake --build build --config Release --parallel 2 --target RANDOMIZER_VST3 RANDOMIZER_Standalone randomizer_tests randomizer_plugin_tests
       - name: Tests (moteur, generateur, plugin)
-        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error --parallel 2 -E RANDOMIZER_Engines
+        shell: pwsh
+        run: |
+          ctest --test-dir build -C Release --output-on-failure --output-junit windows-test-results.xml --no-tests=error --parallel 2 -E RANDOMIZER_Engines
+          $status = $LASTEXITCODE
+          if ($status -ne 0 -and (Test-Path build/windows-test-results.xml)) {
+            [xml] $report = Get-Content build/windows-test-results.xml -Raw
+            foreach ($case in $report.testsuite.testcase) {
+              if ($case.failure) {
+                $detail = ($case.'system-out' -split "`n" | Where-Object { $_ -match 'ECHEC' }) -join " | "
+                Write-Host "::error::$($case.name) $detail"
+              }
+            }
+          }
+          exit $status
       - name: Check Windows artifacts
         shell: pwsh
         run: |

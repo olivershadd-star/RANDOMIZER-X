@@ -674,6 +674,15 @@ int main()
         p.doAddTrack ("BASS");
         const int t = (int) p.getModel().parts.size() - 1;
         render (p, 4800, 256);
+        // Le rack câblé doit recevoir des notes pendant les deux rendus, même si
+        // le tirage du style a fourni un motif long et clairsemé ou un autre séquenceur.
+        const int sequencer = p.getModel().parts[(size_t) t].noteModule;
+        require (sequencer >= 0, "Rack : la basse n'a pas de séquenceur");
+        if (sequencer >= 0 && p.getModel().modules[(size_t) sequencer].type != "STEPSEQ")
+            p.doReplaceModule (sequencer, "STEPSEQ");
+        p.setNoteData (t, 0, rr::Generator::defaultData ("STEPSEQ"));
+        p.doCopyNotesToAll (t, 0);
+        p.setPreviewBar (0);
         const auto& m = p.getModel();
         require (m.parts[(size_t) t].noteModule >= 0, "Rack : la basse n'a pas de sequenceur");
         const size_t nBefore = m.parts[(size_t) t].modules.size();
