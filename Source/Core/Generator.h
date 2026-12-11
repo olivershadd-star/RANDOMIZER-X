@@ -521,6 +521,22 @@ public:
         const std::string role = m.parts[(size_t) pi].role;
         int kOld = -1;
         for (size_t k = 0; k < m.parts[(size_t) pi].modules.size(); ++k) if (m.parts[(size_t) pi].modules[k] == nm) kOld = (int) k;
+        auto& current = m.parts[(size_t) pi];
+        if (current.straightKick && seqType == "TRIGSEQ")
+        {
+            auto& seq = m.modules[(size_t) nm];
+            seq.data = trigPattern (16, { 0, 4, 8, 12 });
+            for (const char* param : { "DIV", "SHIFT", "SWING", "ALIVE" })
+                m.setRange (nm, param, 0, 0, 0);
+            m.setRange (nm, "CHANCE", 1, 1, 1);
+            for (auto& slot : current.slots)
+                if (kOld >= 0 && (size_t) kOld < slot.p.size() && (size_t) kOld < slot.data.size())
+                {
+                    slot.p[(size_t) kOld] = seq.p;
+                    slot.data[(size_t) kOld] = seq.data;
+                }
+            return true;
+        }
         Recipe R = base;
         R.j.merge (Json::parse ("{\"retired\": 1, \"budget\": 99}"));
         Rng r (seed);

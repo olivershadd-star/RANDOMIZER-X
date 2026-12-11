@@ -630,7 +630,9 @@ void TrackRow::showMenu()
     auto opts = proc.soundOptions (m.parts[(size_t) track].role);
     for (size_t i = 0; i < opts.size(); ++i) sound.addItem (100 + (int) i, U (opts[i].label.c_str()));
     menu.addSectionHeader (U ("Piste ") + juce::String (track + 1) + U (" · ") + name);
-    menu.addItem (1, U ("Nouvelles notes, même son"), m.parts[(size_t) track].noteModule >= 0);
+    menu.addItem (1, m.parts[(size_t) track].straightKick ? U ("Rétablir les quatre temps")
+                                                        : U ("Nouvelles notes, même son"),
+                  m.parts[(size_t) track].noteModule >= 0);
     menu.addSubMenu (U ("Changer le son (mêmes notes)"), sound);
     menu.addItem (2, U ("Refaire les variantes B à H"));
     menu.addSeparator();
@@ -1637,6 +1639,9 @@ void RandomizerEditor::rebuildDetail()
             panelChain.push_back ({ md->type == "OUT" ? U ("SORTIE") : juce::String (md->type), familyColour (md->category) });
         }
         notesBtn.setEnabled (pt.noteModule >= 0);
+        notesBtn.setButtonText (pt.straightKick ? U ("Quatre temps") : U ("Nouvelles notes"));
+        notesBtn.setTooltip (pt.straightKick ? U ("Rétablit les quatre temps du kick et garde le son")
+                                            : U ("Garde le son, tire un nouveau motif (dans les 8 variantes)"));
 
         // boutons clés
         keyTargets = pickKeyParams (m, selectedTrack);

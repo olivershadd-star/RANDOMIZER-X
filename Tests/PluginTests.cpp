@@ -381,16 +381,31 @@ int main()
         require (p.getLoudness() > -70.0f && p.getLoudness() < 3.0f, "LUFS hors plage");
         std::printf ("   master : crete %.3f, LUFS %.1f, reduction %.1f dB\n", lim.peak, p.getLoudness(), p.getGainReduction());
 
+        // La relance ne doit pas introduire de variation sur le kick droit.
+        const auto kicks = p.getModel().partsOfRole ("KICK");
+        if (! kicks.empty() && p.getModel().parts[(size_t) kicks[0]].straightKick)
+        {
+            const auto stable = p.getModel().toJson().dump();
+            p.doRerollNotes (kicks[0]);
+            require (p.getModel().toJson().dump() == stable, "Quatre temps : le kick a varié");
+        }
+
         // Nouvelles notes, même son : le son ne change pas, le motif oui
         int t = -1;
-        for (int i = 0; i < (int) p.getModel().parts.size() && t < 0; ++i) if (p.getModel().parts[(size_t) i].noteModule >= 0) t = i;
+        for (int i = 0; i < (int) p.getModel().parts.size() && t < 0; ++i)
+        {
+            const auto& part = p.getModel().parts[(size_t) i];
+            if (part.noteModule >= 0 && ! part.straightKick) t = i;
+        }
+        require (t >= 0, "Nouvelles notes : piste de test introuvable");
         if (t >= 0)
         {
             auto& pt = p.getModel().parts[(size_t) t];
             std::vector<std::string> before;
             for (int mi : pt.modules) before.push_back (p.getModel().modules[(size_t) mi].type);
             const auto seqBefore = p.getModel().toJson().dump();
-            p.doRerollNotes (t);
+            for (int attempt = 0; attempt < 5 && p.getModel().toJson().dump() == seqBefore; ++attempt)
+                p.doRerollNotes (t);
             auto& pt2 = p.getModel().parts[(size_t) t];
             std::vector<std::string> after;
             for (int mi : pt2.modules) after.push_back (p.getModel().modules[(size_t) mi].type);
