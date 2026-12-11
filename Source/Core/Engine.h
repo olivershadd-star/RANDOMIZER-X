@@ -56,6 +56,12 @@ public:
             rp.chordMod = pt.chordModule >= 0 && pt.chordModule < nm ? pt.chordModule : -1;
             rp.mute = pt.mute || (anySolo && ! pt.solo);
             rp.glide = pt.glide;
+            rp.straightKick = pt.straightKick;
+            if (rp.straightKick && rp.noteMod >= 0 && rp.noteMod < nm)
+            {
+                if (straightKickSequencers.empty()) straightKickSequencers.resize ((size_t) nm, false);
+                straightKickSequencers[(size_t) rp.noteMod] = true;
+            }
             rp.slots = pt.slots;
             // jouée par Ableton (1.3.0) : les sorties du séquenceur sont remplacées par le MIDI du canal de la piste
             if (pt.midiIn && rp.noteMod >= 0 && rp.noteMod < nm && mods[(size_t) rp.noteMod]->desc)
@@ -338,7 +344,13 @@ public:
                         for (int i = 0; i < n; ++i) dst[i] += src[i] * c.amt;
                     }
                 }
-                m.process (ctx, n);
+                if (ctx.fill && ! straightKickSequencers.empty() && straightKickSequencers[mi])
+                {
+                    Ctx straight = ctx;
+                    straight.fill = false;
+                    m.process (straight, n);
+                }
+                else m.process (ctx, n);
                 if (mi < midiOfMod.size() && midiOfMod[mi] >= 0) applyMidi (parts[(size_t) midiOfMod[mi]], m, off, n);
                 if ((int) mi == kickTrig)
                     for (int i = 0; i < n; ++i)
@@ -383,7 +395,7 @@ public:
                 for (int i = 0; i < n; ++i)
                 {
                     rp.song += (sTarget - rp.song) * songCoef;
-                    float rg = (gStart + gStep * (float) (i + 1)) * (f0 + fStep * (float) (i + 1)) * rp.song * gapEnv[i];
+                    float rg = (gStart + gStep * (float) (i + 1)) * (f0 + fStep * (float) (i + 1)) * rp.song * (rp.straightKick ? 1.0f : gapEnv[i]);
                     if (linked[pi]) rg *= linkMul[pi][i];
                     float l = om.out[0][i] * rg, r = om.out[1][i] * rg;
                     if (! std::isfinite (l) || ! std::isfinite (r)) { l = r = 0.0f; }
@@ -517,6 +529,7 @@ private:
         int chordHeld[4] { -1, -1, -1, -1 };
         int sendA = -1, sendB = -1;
         float fader = 1.0f, song = 1.0f;
+        bool straightKick = false;
         bool mute = false, glide = false;
         int cur = -1;
         std::array<SlotState, kNumSlots> slots;
@@ -613,6 +626,7 @@ private:
     // Surprises (1.1.0) : à la fin de certaines phrases de 8 mesures, un roulement des batteries,
     // un trou d'une croche avant le premier temps, ou un écho jeté dans le delay
     struct Surprise { bool fill = false, gap = false, echo = false; float fillProg = 0.0f; };
+    std::vector<bool> straightKickSequencers;
     long long surprisePhrase = LLONG_MIN;
     int surpriseKind = 0, echoPart = -1;
     FastRng surpriseRng;

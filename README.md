@@ -1,6 +1,8 @@
-# RANDOMIZER X 0.1.1
+# RANDOMIZER X 0.1.2
 
 Édition expérimentale indépendante qui reprend le moteur et les outils d’édition de Randomizer 1.3. Les banques X de rythmes et de sons s’ajoutent aux tirages historiques. L’arrangement automatique propose également plusieurs formes selon la famille du style.
+
+En 0.1.2, les kicks générés des styles Techno, Techno indus comprise, jouent les quatre temps avec le même son dans toutes les variantes. Tu peux toujours modifier la piste à la main.
 
 **Un rack modulaire qui se câble tout seul, pour Ableton Live.** Gratuit, par ANKS Labs.
 

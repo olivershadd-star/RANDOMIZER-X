@@ -98,6 +98,66 @@ static void writeWav (const std::string& path, const std::vector<float>& lr)
     for (float s : lr) { int16_t v = (int16_t) std::lround (clampf (s, -1, 1) * 32767.0f); f.write ((const char*) &v, 2); }
 }
 
+static void testStraightKicks (const std::vector<Recipe>& styles)
+{
+    size_t tested = 0;
+    for (const auto& style : styles)
+    {
+        const bool straight = style.family() == "TECHNO" || style.id() == "INDUS_TECHNO";
+        for (uint32_t seed = 1; seed <= 48; ++seed)
+        {
+            auto rack = Generator::fromRoles (style, seed, { "KICK" });
+            const auto& part = rack.parts.front();
+            CHECK (part.straightKick == straight, "%s : portée du kick droit", style.id().c_str());
+            if (! straight) continue;
+            ++tested;
+            const auto seq = rack.modules[(size_t) part.noteModule];
+            CHECK (part.routes.empty() && part.modules.size() == 3, "kick droit : routage ou effets automatiques");
+            CHECK (rack.getParam (part.noteModule, "DIV") == 0 && rack.getParam (part.noteModule, "ALIVE") == 0
+                   && rack.getParam (part.noteModule, "SWING") == 0, "kick droit : réglages du séquenceur");
+            CHECK (! seq.data.empty() && seq.data[0] == 16, "kick droit : longueur de boucle");
+            for (size_t step = 0; step < 16; ++step)
+                CHECK (seq.data[step + 1] == (step % 4 == 0 ? 1.0f : 0.0f), "kick droit : placement ou vélocité");
+            const auto base = part.slots[0];
+            Generator::variation (rack, style, 1.0f, seed + 1, { 3 });
+            Generator::randomKnobs (rack, seed + 2, { 5 });
+            for (const auto& slot : rack.parts.front().slots)
+                CHECK (slot.p == base.p && slot.data == base.data, "kick droit : une variante change le son ou les notes");
+            CHECK (Generator::rerollNotes (rack, style, 0, seed + 3), "kick droit : relance des notes");
+            CHECK (rack.modules[(size_t) rack.parts.front().noteModule].data == seq.data, "kick droit : relance hors du temps");
+            CHECK (Model::fromJson (rack.toJson()).parts.front().straightKick, "kick droit : restauration");
+        }
+    }
+    CHECK (tested != 0, "aucun style techno exercé");
+
+    Recipe recipe;
+    recipe.j = Json::parse (R"({"family":"TECHNO"})");
+    auto rack = Generator::fromRoles (recipe, 2026u, { "KICK" });
+    Runtime reference (rack, 12000.0), live (rack, 12000.0);
+    reference.surprises = false;
+    live.liberty = 1.0f;
+    constexpr int block = 128;
+    std::array<float, block> dry {}, played {}, aLeft {}, aRight {}, bLeft {}, bRight {};
+    float* a[Runtime::kNumChannels] { aLeft.data(), aRight.data(), dry.data() };
+    float* b[Runtime::kNumChannels] { bLeft.data(), bRight.data(), played.data() };
+    bool same = true;
+    float peak = 0;
+    for (int offset = 0; offset < 32 * 24000; offset += block)
+    {
+        int variants[kMaxTracks] {};
+        variants[0] = (offset / 24000) % kNumSlots;
+        const double pos = offset * 8.0 / 12000.0;
+        reference.process (pos, 120.0, true, block, a, false, nullptr);
+        live.process (pos, 120.0, true, block, b, false, variants);
+        for (int i = 0; i < block; ++i)
+        {
+            same &= std::abs (dry[i] - played[i]) < 1e-6f;
+            peak = std::max (peak, std::abs (played[i]));
+        }
+    }
+    CHECK (same && peak > 0.01f, "le kick change pendant les variations ou surprises");
+}
+
 static void testExtensions (const std::vector<Recipe>& styles)
 {
     CHECK (styles.size() >= 17, "recettes historiques manquantes");
@@ -214,6 +274,7 @@ int main (int argc, char** argv)
     if (extensions)
     {
         testExtensions (styles);
+        testStraightKicks (styles);
         std::puts (failures ? "ECHEC DES EXTENSIONS X" : "EXTENSIONS X VALIDEES");
         return failures ? 1 : 0;
     }

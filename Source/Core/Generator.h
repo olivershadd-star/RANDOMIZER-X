@@ -656,7 +656,7 @@ public:
         Rng r (seed);
         for (size_t pi = 0; pi < m.parts.size(); ++pi)
         {
-            if (m.parts[pi].locked) continue;
+            if (m.parts[pi].locked || m.parts[pi].straightKick) continue;
             int slot = pi < currentSlots.size() ? currentSlots[pi] : 0;
             m.applySlot ((int) pi, slot);
             mutatePart (m, R, (int) pi, amount, r, false);
@@ -680,12 +680,14 @@ public:
         src = std::max (0, std::min (kNumSlots - 1, src));
         dst = std::max (0, std::min (kNumSlots - 1, dst));
         m.applySlot (pi, src);
-        mutatePart (m, R, pi, amount, r, false);
+        const bool straight = m.parts[(size_t) pi].straightKick;
+        if (! straight) mutatePart (m, R, pi, amount, r, false);
         m.captureSlot (pi, dst);
         m.applySlot (pi, 0);
         for (auto& rt : m.parts[(size_t) pi].routes)
         {
             float d = rt.depth[(size_t) src];
+            if (straight) { rt.depth[(size_t) dst] = d; continue; }
             if (std::abs (d) < 1e-4f) { if (r.chance (amount * 0.3f)) d = r.range (-0.35f, 0.35f); }
             else if (r.chance (amount * 0.6f)) d = clampf (d * r.range (0.5f, 1.8f), -1.0f, 1.0f);
             rt.depth[(size_t) dst] = d;
@@ -702,7 +704,7 @@ public:
         Rng r (seed);
         for (size_t pi = 0; pi < m.parts.size(); ++pi)
         {
-            if (m.parts[pi].locked) continue;
+            if (m.parts[pi].locked || m.parts[pi].straightKick) continue;
             int slot = pi < currentSlots.size() ? currentSlots[pi] : 0;
             m.applySlot ((int) pi, slot);
             for (int mi : m.parts[pi].modules) redrawKnobs (m, mi, r, 1.0f);
@@ -730,6 +732,11 @@ public:
         Rng r (seed);
         m.applySlot (pi, 0);
         m.captureSlot (pi, 0);
+        if (m.parts[(size_t) pi].straightKick)
+        {
+            for (int s = 1; s < kNumSlots; ++s) m.captureSlot (pi, s);
+            return;
+        }
         static const float amounts[kNumSlots] = { 0.0f, 0.2f, 0.25f, 0.45f, 0.5f, 0.8f, 0.9f, 0.0f };
         for (int s = 1; s < kNumSlots; ++s)
         {
@@ -1024,12 +1031,17 @@ private:
         m.setRange (part.noteModule, "SWING", 0, 0, 0);
     }
 
+    static bool isStraightKick (const Recipe& R, const std::string& role)
+    {
+        return role == "KICK" && (R.family() == "TECHNO" || R.id() == "INDUS_TECHNO");
+    }
+
     // Tire un fragment pour cette partie (ou aucun) et le mêle à la recette
     static Recipe withFragment (const Recipe& R, const std::string& role, uint32_t seed, std::string& name)
     {
         name.clear();
         auto& store = fragmentStore();
-        if (store.empty() || R.num ("retired", 0.0f) > 0.5f) return R; // choix à la main : pas de fragment
+        if (isStraightKick (R, role) || store.empty() || R.num ("retired", 0.0f) > 0.5f) return R; // choix à la main : pas de fragment
         if (const auto* card = extraCard (R, role, "sound", seed ^ 0xa904aa5du, 0.16f))
         {
             Recipe out = R;
@@ -1098,6 +1110,21 @@ private:
         else if (role == "ATMOS") dry = buildAtmos (m, R, r, pi, seed);
         else if (role == "DRONE") dry = buildDrone (m, R, r, pi, seed);
         else dry = buildFx (m, R, r, pi, seed);
+        auto& part = m.parts[(size_t) pi];
+        if (part.straightKick)
+        {
+            // Le générateur choisit le son une fois. Le rack reste éditable à la main.
+            const int out = m.addModule ("OUT", pi, label (role, "sortie"));
+            part.outModule = out;
+            m.setParam (out, "LEVEL", R.num ("mix.db.KICK", 0.0f));
+            if (isStereo (m, dry))
+            {
+                m.connect (dry, "L", out, "L");
+                m.connect (dry, "R", out, "R");
+            }
+            else m.connect (dry, outName (m, dry), out, "IN");
+            return pi;
+        }
         finishChain (m, R, r, pi, dry);
         Rng rc (seed ^ 0x5bd1e995u);
         characterize (m, R, rc, pi);
@@ -1601,12 +1628,16 @@ private:
 
     static int buildKick (Model& m, const Recipe& R, Rng& r, int& pi, uint32_t seed)
     {
+        const bool straight = isStraightKick (R, "KICK");
         const BeatDef* beat = beatOf (m, R, r);
         std::string pat = beat ? std::string (beat->name) : R.pick (r, "kick.pattern", { { "four", 1 } });
-        pi = newPart (m, "KICK", seed, "kick · " + pat);
+        pi = newPart (m, "KICK", seed, straight ? "kick · quatre temps" : "kick · " + pat);
+        m.parts[(size_t) pi].straightKick = straight;
         int seq = m.addModule ("TRIGSEQ", pi, label ("KICK", "sequenceur"));
         std::vector<float> d;
-        if (beat)
+        if (straight)
+            d = trigPattern (16, { 0, 4, 8, 12 });
+        else if (beat)
         {
             d = beatData (beat->kick);
             varyBeat (d, "KICK", r, R.num ("beat.vary", 0.6f));
@@ -1634,7 +1665,8 @@ private:
         m.parts[(size_t) pi].noteModule = seq;
         m.parts[(size_t) pi].noteGatePort = 0;
 
-        const std::string keng = pickAvail (m, R, r, "kick.engine", { { "classic", 3 }, { "kit", 2 } });
+        const std::string keng = straight && R.num ("retired", 0.0f) <= 0.5f ? "classic"
+            : pickAvail (m, R, r, "kick.engine", { { "classic", 3 }, { "kit", 2 } });
         if (keng == "kit")
             return kitVoice (m, R, r, pi, "KICK", seq, "TRIG", R.chance (r, "kick.sub808", 0.15f) ? 15 : 0);
         if (keng == "plaits")
@@ -1663,7 +1695,7 @@ private:
         }
         m.connect (seq, "TRIG", k, "TRIG");
         // grondement (rumble) : kick envoyé dans une réverbe filtrée
-        if (R.chance (r, "kick.rumble", 0.0f))
+        if (! straight && R.chance (r, "kick.rumble", 0.0f))
         {
             int rv = m.addModule ("REVERB", pi, label ("KICK", "rumble"));
             m.setParam (rv, "SIZE", r.range (0.75f, 0.95f));
@@ -3470,9 +3502,12 @@ private:
     static void finishPart (Model& m, const Recipe& R, int pi, bool notesOnly = false)
     {
         Rng r (m.parts[(size_t) pi].seed ^ 0x6A7Bu);
-        drumGrammar (m, R, r, pi);
-        setAlive (m, R, r, pi);
-        applyPlayCard (m, R, pi, notesOnly);
+        if (! m.parts[(size_t) pi].straightKick)
+        {
+            drumGrammar (m, R, r, pi);
+            setAlive (m, R, r, pi);
+            applyPlayCard (m, R, pi, notesOnly);
+        }
         makeSlots (m, R, pi, m.parts[(size_t) pi].seed ^ 0xA5A5u);
     }
 
