@@ -1,0 +1,12 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments ») - 1.2.0
+{
+  "fragment": "LEAD_VOIX_SOMBRE",
+  "name": "voix sombre",
+  "roles": ["LEAD"],
+  "families": ["INDUS", "TECHNO", "IDM / AMBIENT", "HARDCORE"],
+  "weight": 1,
+  "recipe": {
+    "lead": { "voice": "formant", "engine": "classic" },
+    "fx": { "pool": { "LEAD": { "REVERB2": 2, "SDELAY": 1, "FRAGMENT": 1, "DUBDELAY": 1 } } }
+  }
+}

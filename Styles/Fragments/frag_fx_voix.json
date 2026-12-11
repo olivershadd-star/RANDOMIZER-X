@@ -1,0 +1,25 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "FX_VOIX",
+  "name": "voix et particules",
+  "roles": [
+    "FX"
+  ],
+  "weight": 1,
+  "recipe": {
+    "fx": {
+      "engine": "plaits",
+      "plaits": {
+        "15": 3,
+        "18": 1
+      },
+      "pool": {
+        "FX": {
+          "FRAGMENT": 2,
+          "GRANULAR": 2,
+          "FREQSHIFT": 1
+        }
+      }
+    }
+  }
+}

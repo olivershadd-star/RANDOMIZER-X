@@ -1,0 +1,26 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "PAD_CORDES_RMC7",
+  "name": "cordes RMC7",
+  "roles": [
+    "CHORD",
+    "PAD"
+  ],
+  "weight": 0.8,
+  "recipe": {
+    "pad": {
+      "engine": "tone",
+      "tone": [
+        "STRINGS",
+        "PAD"
+      ]
+    },
+    "chord": {
+      "engine": "tone",
+      "tone": [
+        "STRINGS",
+        "KEYS"
+      ]
+    }
+  }
+}

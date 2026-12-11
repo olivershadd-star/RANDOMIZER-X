@@ -1,0 +1,13 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments ») - 1.2.0
+{
+  "fragment": "ATMOS_CHOEUR",
+  "name": "choeur rituel",
+  "roles": ["ATMOS", "DRONE"],
+  "families": ["INDUS", "IDM / AMBIENT", "TECHNO"],
+  "weight": 1.2,
+  "recipe": {
+    "atmos": { "engine": "choir" },
+    "drone": { "engine": "choir" },
+    "fx": { "pool": { "ATMOS": { "REVERB2": 2, "FREEZE": 2, "SHEPARD": 1 }, "DRONE": { "REVERB2": 2, "COMBULATOR": 1, "FREEZE": 1 } } }
+  }
+}

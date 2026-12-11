@@ -1,0 +1,39 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "CHORD_PLAITS",
+  "name": "accords Plaits",
+  "roles": [
+    "CHORD",
+    "PAD"
+  ],
+  "weight": 1,
+  "recipe": {
+    "chord": {
+      "engine": "plaits",
+      "plaits": {
+        "14": 3,
+        "6": 1
+      }
+    },
+    "pad": {
+      "engine": "plaits",
+      "plaits": {
+        "6": 2,
+        "14": 1,
+        "16": 1
+      }
+    },
+    "fx": {
+      "pool": {
+        "CHORD": {
+          "SCHORUS": 2,
+          "REVERB2": 1
+        },
+        "PAD": {
+          "GRANULAR": 2,
+          "FREEZE": 1
+        }
+      }
+    }
+  }
+}

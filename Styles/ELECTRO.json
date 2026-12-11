@@ -1,0 +1,176 @@
+// Electro : breakbeat facon 808, basse syncopee, sequences berlinoises.
+{
+  "format": 1,
+  "id": "ELECTRO",
+  "name": "Electro",
+  "family": "ELECTRO",
+  "colour": "#40b0e0",
+  "description": "Rythme casse facon 808, basse syncopee, arpeges et zaps. 124-132 BPM.",
+  "author": "ANKS Labs",
+  "version": 3,
+  "tempo": [
+    [
+      124,
+      132,
+      1
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 2,
+      "phrygian": 1,
+      "dorian": 1
+    }
+  },
+  "harmony": {
+    "p": 0.4
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "SNARE",
+      0.9
+    ],
+    [
+      "CLAP",
+      0.35
+    ],
+    [
+      "HAT",
+      1
+    ],
+    [
+      "HAT",
+      0.4
+    ],
+    [
+      "PERC",
+      0.7
+    ],
+    [
+      "PERC",
+      0.35
+    ],
+    [
+      "BASS",
+      1
+    ],
+    [
+      "LEAD",
+      0.75
+    ],
+    [
+      "CHORD",
+      0.3
+    ],
+    [
+      "FX",
+      0.5
+    ],
+    [
+      "ATMOS",
+      0.25
+    ]
+  ],
+  "beat": {
+    "electro": 5,
+    "breaks": 2
+  },
+  "kick": {
+    "pattern": {
+      "electro": 1
+    },
+    "params": {
+      "DECAY": [
+        0.4,
+        0.8
+      ],
+      "SWEEP": [
+        0.2,
+        0.5
+      ],
+      "CLICK": [
+        0.0,
+        0.25
+      ]
+    },
+    "engine": {
+      "kit": 3,
+      "classic": 1
+    }
+  },
+  "snare": {
+    "pattern": {
+      "backbeat": 2,
+      "ghost": 1
+    }
+  },
+  "hat": {
+    "pattern": {
+      "sixteenths": 3,
+      "eighths": 1
+    }
+  },
+  "groove": {
+    "swing": [
+      0.4,
+      0.03,
+      0.08
+    ]
+  },
+  "bass": {
+    "phrase": {
+      "electro": 3,
+      "techno": 1
+    },
+    "voice": {
+      "vco": 2,
+      "fm": 2,
+      "sub": 1
+    },
+    "engine": {
+      "ms1": 2,
+      "tone": 3,
+      "classic": 2
+    }
+  },
+  "lead": {
+    "phrase": {
+      "berlin": 2,
+      "arp": 2,
+      "stab": 1
+    },
+    "voice": {
+      "vco": 2,
+      "fm": 2,
+      "super": 1
+    },
+    "engine": {
+      "ms1": 2,
+      "tone": 3,
+      "classic": 1
+    },
+    "tone": [
+      "SEQ",
+      "LEAD"
+    ]
+  },
+  "fx": {
+    "kind": {
+      "zap": 3,
+      "sweep": 1
+    }
+  },
+  "mix": {
+    "sidechain": 0.2
+  },
+  "space": 1.0,
+  "kits": {
+    "808 STYLE": 4,
+    "ELECTRO": 4,
+    "GLITCH": 1
+  }
+}

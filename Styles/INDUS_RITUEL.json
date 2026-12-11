@@ -1,0 +1,332 @@
+// Indus rituel (facon Ancient Methods) : kick sature et sec, basse EBM obsedante,
+// percussions metalliques en boucle, drones sombres, reverbes de hangar.
+{
+  "format": 1,
+  "id": "INDUS_RITUEL",
+  "name": "Indus rituel",
+  "family": "INDUS",
+  "colour": "#8a1a1a",
+  "description": "Kick sature, basse EBM obsedante, metal en boucle, drones de hangar. 128-136 BPM.",
+  "author": "ANKS Labs",
+  "version": 2,
+  "mod": {
+    "amount": 1.2,
+    "meta": 0.45
+  },
+  "traits": [
+    "industrial",
+    "dark"
+  ],
+  "tempo": [
+    [
+      128,
+      133,
+      0.6
+    ],
+    [
+      133,
+      136,
+      0.4
+    ]
+  ],
+  "key": {
+    "scales": {
+      "phrygian": 3,
+      "minor": 2,
+      "insen": 2
+    }
+  },
+  "harmony": {
+    "p": 0.25,
+    "progressions": [
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        6,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        5,
+        6
+      ]
+    ],
+    "bars": [
+      4,
+      8
+    ]
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    {
+      "either": [
+        "CLAP",
+        "SNARE"
+      ],
+      "first": 0.6,
+      "p": 0.75
+    },
+    [
+      "HAT",
+      1
+    ],
+    [
+      "HAT",
+      0.4
+    ],
+    [
+      "PERC",
+      1
+    ],
+    [
+      "PERC",
+      0.85
+    ],
+    [
+      "PERC",
+      0.5
+    ],
+    [
+      "BASS",
+      0.9
+    ],
+    [
+      "DRONE",
+      0.6
+    ],
+    [
+      "ATMOS",
+      0.6
+    ],
+    [
+      "PAD",
+      0.3
+    ],
+    [
+      "LEAD",
+      0.25
+    ],
+    [
+      "FX",
+      0.45
+    ]
+  ],
+  "beat": {
+    "electro_indus.rituel": 1,
+    "free": 3
+  },
+  "kick": {
+    "pattern": {
+      "four": 4,
+      "industrial": 1
+    },
+    "engine": {
+      "classic": 3,
+      "kit": 1
+    },
+    "rumble": 0.45,
+    "params": {
+      "DRIVE": [
+        0.45,
+        0.85
+      ],
+      "DECAY": [
+        0.28,
+        0.45
+      ],
+      "TONE": [
+        2500,
+        6000
+      ],
+      "CLICK": [
+        0.2,
+        0.5
+      ]
+    }
+  },
+  "snare": {
+    "pattern": {
+      "backbeat": 2,
+      "industrial": 2,
+      "sparse": 1
+    }
+  },
+  "clap": {
+    "pattern": {
+      "backbeat": 2,
+      "industrial": 2
+    }
+  },
+  "hat": {
+    "pattern": {
+      "sixteenths": 2,
+      "offbeat": 2,
+      "euclid": 1
+    },
+    "params": {
+      "METAL": [
+        0.6,
+        1.0
+      ]
+    }
+  },
+  "kits": {
+    "INDUS": 6,
+    "909 STYLE": 1
+  },
+  "perc": {
+    "seq": {
+      "euclid": 3,
+      "tomloop": 2,
+      "random": 1
+    },
+    "voice": {
+      "reso": 4,
+      "kit": 2,
+      "noise": 1
+    },
+    "reso": {
+      "metal": 3,
+      "choc": 3,
+      "peigne": 2
+    },
+    "odd": 0.35
+  },
+  "groove": {
+    "swing": [
+      0.3,
+      0.02,
+      0.08
+    ]
+  },
+  "bass": {
+    "phrase": {
+      "onenote": 3,
+      "ebm": 2,
+      "rolling": 1
+    },
+    "engine": {
+      "ms1": 3,
+      "classic": 2
+    },
+    "ms1": [
+      "BASSES",
+      "INDUS"
+    ],
+    "oct": [
+      -1,
+      -2
+    ]
+  },
+  "lead": {
+    "phrase": {
+      "stab": 3,
+      "random": 1
+    },
+    "engine": {
+      "ms1": 3,
+      "classic": 1
+    },
+    "ms1": [
+      "INDUS",
+      "TEXTURES"
+    ]
+  },
+  "pad": {
+    "engine": {
+      "ms1": 3,
+      "classic": 1
+    },
+    "ms1": [
+      "TEXTURES",
+      "DRONES",
+      "PADS"
+    ]
+  },
+  "drone": {
+    "engine": {
+      "reso": 3,
+      "ms1": 2,
+      "classic": 1
+    }
+  },
+  "atmos": {
+    "engine": {
+      "reso": 3,
+      "ms1": 1,
+      "classic": 1
+    }
+  },
+  "fx": {
+    "engine": {
+      "reso": 3,
+      "classic": 1
+    },
+    "pool": {
+      "PERC": {
+        "COMBULATOR": 3,
+        "RES4": 2,
+        "RINGMOD": 2,
+        "FRAGMENT": 1
+      },
+      "DRONE": {
+        "FREEZE": 2,
+        "GRANULAR": 2,
+        "SHEPARD": 1
+      }
+    }
+  },
+  "treat": {
+    "surge": {
+      "KICK": 0.55,
+      "PERC": 0.45,
+      "BASS": 0.35
+    },
+    "scatter": 0.15
+  },
+  "surge": {
+    "shapes": {
+      "10": 3,
+      "11": 3,
+      "12": 2,
+      "6": 2,
+      "14": 1
+    }
+  },
+  "reverb": {
+    "size": [
+      0.75,
+      0.95
+    ]
+  },
+  "send": {
+    "reverb": {
+      "PERC": 0.6,
+      "CLAP": 0.7,
+      "SNARE": 0.7
+    }
+  },
+  "mix": {
+    "sidechain": 0.55,
+    "db": {
+      "PERC": 1
+    }
+  },
+  "master": {
+    "glue": [
+      0.45,
+      0.65
+    ]
+  },
+  "space": 1.2
+}

@@ -1,0 +1,29 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "PERC_METAL_FRAPPE",
+  "name": "metal frappe",
+  "roles": [
+    "PERC"
+  ],
+  "weight": 1.2,
+  "recipe": {
+    "perc": {
+      "voice": "modular",
+      "reso": {
+        "metal": 3,
+        "peigne": 1
+      },
+      "excitations": [
+        "Metaux"
+      ]
+    },
+    "mod": {
+      "count": {
+        "PERC": [
+          2,
+          3
+        ]
+      }
+    }
+  }
+}

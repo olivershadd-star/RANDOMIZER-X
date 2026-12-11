@@ -1,0 +1,10 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments ») - 1.2.0
+{
+  "fragment": "LEAD_TURING",
+  "name": "ligne qui mute (Turing)",
+  "roles": ["LEAD"],
+  "weight": 1,
+  "recipe": {
+    "lead": { "phrase": "turing", "voice": { "fm": 2, "vco": 1, "formant": 1 } }
+  }
+}

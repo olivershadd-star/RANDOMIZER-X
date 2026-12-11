@@ -1,0 +1,38 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "KICK_ECRASE",
+  "name": "kick ecrase",
+  "roles": [
+    "KICK"
+  ],
+  "traits": [
+    "industrial"
+  ],
+  "weight": 1,
+  "recipe": {
+    "treat": {
+      "surge": {
+        "KICK": 0.9
+      },
+      "more": {
+        "KICK": 0.7
+      }
+    },
+    "fx": {
+      "pool": {
+        "KICK": {
+          "BITCRUSH": 2,
+          "COMP": 1
+        }
+      }
+    },
+    "surge": {
+      "drive": {
+        "KICK": [
+          16,
+          30
+        ]
+      }
+    }
+  }
+}

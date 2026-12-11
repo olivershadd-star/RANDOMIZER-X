@@ -1,0 +1,27 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "ATMOS_PARTICULES",
+  "name": "particules Plaits",
+  "roles": [
+    "ATMOS"
+  ],
+  "weight": 1,
+  "recipe": {
+    "atmos": {
+      "engine": "plaits",
+      "plaits": {
+        "18": 3,
+        "17": 1,
+        "11": 1
+      }
+    },
+    "mod": {
+      "count": {
+        "ATMOS": [
+          3,
+          5
+        ]
+      }
+    }
+  }
+}

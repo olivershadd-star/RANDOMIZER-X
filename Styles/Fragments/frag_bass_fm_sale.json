@@ -1,0 +1,36 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "BASS_FM_SALE",
+  "name": "basse FM sale",
+  "roles": [
+    "BASS"
+  ],
+  "traits": [
+    "industrial"
+  ],
+  "weight": 1,
+  "recipe": {
+    "bass": {
+      "engine": "plaits",
+      "plaits": {
+        "10": 2,
+        "9": 2,
+        "3": 1
+      }
+    },
+    "fx": {
+      "pool": {
+        "BASS": {
+          "BITCRUSH": 1,
+          "FMFILTER": 2,
+          "COMP": 1
+        }
+      }
+    },
+    "treat": {
+      "more": {
+        "BASS": 0.7
+      }
+    }
+  }
+}

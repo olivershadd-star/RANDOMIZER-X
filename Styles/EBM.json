@@ -1,0 +1,192 @@
+// EBM / electro-indus : basse en double-croches qui martele, caisse claire
+// seche sur 2 et 4, son sature.
+{
+  "format": 1,
+  "id": "EBM",
+  "name": "EBM",
+  "family": "INDUS",
+  "colour": "#d03040",
+  "description": "Basse martelee en double-croches, snare seche, saturation. 115-125 BPM.",
+  "author": "ANKS Labs",
+  "version": 3,
+  "mod": {
+    "sources": {
+      "BASS": {
+        "STEPLFO": 2,
+        "FOLLOW": 2
+      }
+    }
+  },
+  "traits": [
+    "industrial"
+  ],
+  "tempo": [
+    [
+      115,
+      125,
+      1
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 2,
+      "phrygian": 2,
+      "insen": 1
+    }
+  },
+  "harmony": {
+    "p": 0.2
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "SNARE",
+      0.9
+    ],
+    [
+      "CLAP",
+      0.3
+    ],
+    [
+      "HAT",
+      0.9
+    ],
+    [
+      "PERC",
+      0.5
+    ],
+    [
+      "PERC",
+      0.3
+    ],
+    [
+      "BASS",
+      1
+    ],
+    [
+      "LEAD",
+      0.5
+    ],
+    [
+      "FX",
+      0.35
+    ],
+    [
+      "ATMOS",
+      0.3
+    ],
+    [
+      "DRONE",
+      0.2
+    ]
+  ],
+  "beat": {
+    "electro_indus.ebm": 1,
+    "free": 4
+  },
+  "kick": {
+    "pattern": {
+      "four": 1
+    },
+    "params": {
+      "DECAY": [
+        0.2,
+        0.4
+      ]
+    }
+  },
+  "snare": {
+    "pattern": {
+      "backbeat": 3,
+      "industrial": 1
+    },
+    "params": {
+      "SNAPPY": [
+        0.6,
+        0.95
+      ],
+      "DECAY": [
+        0.15,
+        0.35
+      ]
+    }
+  },
+  "hat": {
+    "pattern": {
+      "eighths": 2,
+      "offbeat": 2
+    }
+  },
+  "perc": {
+    "voice": {
+      "noise": 2,
+      "fm": 1
+    }
+  },
+  "bass": {
+    "phrase": {
+      "ebm": 4,
+      "rolling": 1
+    },
+    "voice": {
+      "vco": 3,
+      "fm": 1,
+      "sub": 1
+    },
+    "gate": [
+      0.2,
+      0.45
+    ],
+    "cutoff": [
+      200,
+      1200
+    ],
+    "engine": {
+      "ms1": 3,
+      "tone": 1,
+      "classic": 3
+    },
+    "ms1": [
+      "BASSES",
+      "INDUS",
+      "TECHNO"
+    ]
+  },
+  "lead": {
+    "phrase": {
+      "stab": 3,
+      "berlin": 1
+    },
+    "voice": {
+      "vco": 2,
+      "fm": 2
+    },
+    "engine": {
+      "ms1": 3,
+      "classic": 1
+    },
+    "ms1": [
+      "INDUS",
+      "LEADS"
+    ]
+  },
+  "treat": {
+    "dist": {
+      "BASS": 0.5,
+      "SNARE": 0.4,
+      "LEAD": 0.4
+    }
+  },
+  "mix": {
+    "sidechain": 0.2
+  },
+  "space": 0.7,
+  "kits": {
+    "INDUS": 4,
+    "808 STYLE": 1,
+    "909 STYLE": 1
+  }
+}

@@ -1,0 +1,228 @@
+// Electro-indus martele (facon Adam X) : basse EBM en double-croches, snare et clap durs,
+// stabs sombres, cassures SCATTER, saturation partout.
+{
+  "format": 1,
+  "id": "ELECTRO_INDUS",
+  "name": "Electro-indus",
+  "family": "INDUS",
+  "colour": "#b0302a",
+  "description": "Basse EBM en double-croches, snare dure, stabs sombres, cassures. 136-144 BPM.",
+  "author": "ANKS Labs",
+  "version": 2,
+  "traits": [
+    "industrial"
+  ],
+  "tempo": [
+    [
+      136,
+      140,
+      0.5
+    ],
+    [
+      140,
+      144,
+      0.5
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 2,
+      "phrygian": 3,
+      "harmonic": 1
+    }
+  },
+  "harmony": {
+    "p": 0.35,
+    "progressions": [
+      [
+        0,
+        0,
+        5,
+        6
+      ],
+      [
+        0,
+        1,
+        0,
+        6
+      ],
+      [
+        0,
+        3,
+        0,
+        4
+      ]
+    ],
+    "bars": [
+      2,
+      4
+    ]
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "SNARE",
+      0.8
+    ],
+    [
+      "CLAP",
+      0.5
+    ],
+    [
+      "HAT",
+      1
+    ],
+    [
+      "HAT",
+      0.35
+    ],
+    [
+      "PERC",
+      0.8
+    ],
+    [
+      "PERC",
+      0.4
+    ],
+    [
+      "CYMBAL",
+      0.3
+    ],
+    [
+      "BASS",
+      1
+    ],
+    [
+      "LEAD",
+      0.65
+    ],
+    [
+      "FX",
+      0.5
+    ],
+    [
+      "ATMOS",
+      0.4
+    ]
+  ],
+  "beat": {
+    "electro_indus": 6,
+    "electro": 2,
+    "free": 1
+  },
+  "kick": {
+    "pattern": {
+      "industrial": 1,
+      "four": 1
+    },
+    "params": {
+      "DRIVE": [
+        0.35,
+        0.75
+      ],
+      "DECAY": [
+        0.25,
+        0.4
+      ]
+    }
+  },
+  "snare": {
+    "pattern": {
+      "backbeat": 3,
+      "industrial": 2
+    },
+    "params": {
+      "SNAPPY": [
+        0.7,
+        0.95
+      ]
+    }
+  },
+  "clap": {
+    "pattern": {
+      "backbeat": 2,
+      "industrial": 1
+    }
+  },
+  "hat": {
+    "pattern": {
+      "sixteenths": 3,
+      "eighths": 1,
+      "offbeat": 1
+    }
+  },
+  "kits": {
+    "INDUS": 4,
+    "ELECTRO": 2,
+    "808 STYLE": 1
+  },
+  "perc": {
+    "voice": {
+      "reso": 3,
+      "kit": 2,
+      "noise": 1
+    },
+    "reso": {
+      "choc": 3,
+      "metal": 2
+    }
+  },
+  "bass": {
+    "phrase": {
+      "ebm": 4,
+      "rolling": 2,
+      "electro": 1
+    },
+    "engine": {
+      "ms1": 3,
+      "classic": 2,
+      "tone": 1
+    },
+    "ms1": [
+      "BASSES",
+      "INDUS",
+      "TECHNO"
+    ],
+    "gate": [
+      0.2,
+      0.45
+    ]
+  },
+  "lead": {
+    "phrase": {
+      "stab": 4,
+      "berlin": 1
+    },
+    "engine": {
+      "ms1": 4,
+      "tone": 1
+    },
+    "ms1": [
+      "INDUS",
+      "LEADS",
+      "TECHNO"
+    ]
+  },
+  "fx": {
+    "engine": {
+      "reso": 2,
+      "ms1": 1,
+      "classic": 1
+    }
+  },
+  "treat": {
+    "surge": {
+      "BASS": 0.5,
+      "SNARE": 0.5,
+      "LEAD": 0.4
+    },
+    "scatter": 0.3
+  },
+  "mix": {
+    "sidechain": 0.35
+  },
+  "space": 0.8
+}

@@ -1,0 +1,13 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments ») - 1.2.0
+{
+  "fragment": "PAD_CHOEUR",
+  "name": "choeur sombre",
+  "roles": ["PAD", "CHORD"],
+  "avoid": ["soft"],
+  "weight": 1.2,
+  "recipe": {
+    "pad": { "voice": "choir", "engine": "classic" },
+    "chord": { "voice": "choir", "engine": "classic", "rhythm": { "sustain": 2, "dub": 1 } },
+    "fx": { "pool": { "PAD": { "REVERB2": 3, "FREEZE": 1, "GRANULAR": 1 }, "CHORD": { "REVERB2": 2, "DUBDELAY": 2 } } }
+  }
+}

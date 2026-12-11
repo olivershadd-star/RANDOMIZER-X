@@ -1,0 +1,19 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "DRONE_ESSAIM",
+  "name": "essaim Plaits",
+  "roles": [
+    "DRONE"
+  ],
+  "weight": 1,
+  "recipe": {
+    "drone": {
+      "engine": "plaits",
+      "plaits": {
+        "16": 3,
+        "5": 2,
+        "12": 1
+      }
+    }
+  }
+}

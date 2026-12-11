@@ -1,0 +1,134 @@
+// Acid : ligne 303 avec slides et accents, filtre qui bouge.
+{
+  "format": 1,
+  "id": "ACID",
+  "name": "Acid",
+  "family": "TECHNO",
+  "colour": "#f0d030",
+  "description": "Ligne acid avec slides et accents, LFO sur le filtre. 126-136 BPM.",
+  "author": "ANKS Labs",
+  "version": 2,
+  "tempo": [
+    [
+      126,
+      132,
+      0.5
+    ],
+    [
+      132,
+      136,
+      0.5
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 2,
+      "phrygian": 2,
+      "dorian": 1
+    }
+  },
+  "harmony": {
+    "p": 0.15
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "HAT",
+      1
+    ],
+    [
+      "HAT",
+      0.5
+    ],
+    [
+      "CLAP",
+      0.7
+    ],
+    [
+      "PERC",
+      0.6
+    ],
+    [
+      "CYMBAL",
+      0.35
+    ],
+    [
+      "BASS",
+      1
+    ],
+    [
+      "LEAD",
+      0.4
+    ],
+    [
+      "ATMOS",
+      0.25
+    ],
+    [
+      "FX",
+      0.3
+    ]
+  ],
+  "kick": {
+    "pattern": {
+      "four": 0.85,
+      "broken": 0.15
+    }
+  },
+  "hat": {
+    "pattern": {
+      "sixteenths": 3,
+      "offbeat": 2
+    }
+  },
+  "bass": {
+    "phrase": {
+      "acid": 1
+    },
+    "voice": {
+      "acid": 1
+    },
+    "acid": {
+      "lfo": 0.6,
+      "RES": [
+        0.6,
+        0.9
+      ]
+    },
+    "follow": 0.2
+  },
+  "lead": {
+    "phrase": {
+      "acid": 2,
+      "stab": 1
+    },
+    "voice": {
+      "acid": 2,
+      "fm": 1
+    }
+  },
+  "treat": {
+    "dist": {
+      "BASS": 0.3
+    },
+    "surge": {
+      "BASS": 0.35
+    }
+  },
+  "send": {
+    "delay": {
+      "BASS": 0.3
+    }
+  },
+  "mix": {
+    "sidechain": 0.3
+  },
+  "space": 0.9,
+  "kits": {
+    "909 STYLE": 4,
+    "808 STYLE": 2
+  }
+}

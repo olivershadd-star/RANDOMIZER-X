@@ -1,0 +1,33 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "LEAD_SYNC",
+  "name": "lead synchro Surge",
+  "roles": [
+    "LEAD"
+  ],
+  "avoid": [
+    "soft"
+  ],
+  "weight": 1,
+  "recipe": {
+    "lead": {
+      "engine": "classic",
+      "voice": "vco"
+    },
+    "osc": {
+      "surge": 1.0,
+      "sync": 0.9
+    },
+    "filter": {
+      "surge": 1.0
+    },
+    "mod": {
+      "count": {
+        "LEAD": [
+          3,
+          4
+        ]
+      }
+    }
+  }
+}

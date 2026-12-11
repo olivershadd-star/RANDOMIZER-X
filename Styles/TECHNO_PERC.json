@@ -1,0 +1,167 @@
+// Techno percussive (facon Dave the Drummer) : percussions denses,
+// rythmes euclidiens et longueurs impaires qui se decalent.
+{
+  "format": 1,
+  "id": "TECHNO_PERC",
+  "name": "Techno percussive",
+  "family": "TECHNO",
+  "colour": "#d0702a",
+  "description": "Percussions denses et tribales, euclidiens impairs, rumble. 134-140 BPM.",
+  "author": "ANKS Labs",
+  "version": 2,
+  "traits": [
+    "techfam"
+  ],
+  "tempo": [
+    [
+      134,
+      140,
+      1
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 1,
+      "phrygian": 2
+    }
+  },
+  "harmony": {
+    "p": 0.1
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "HAT",
+      1
+    ],
+    [
+      "HAT",
+      0.7
+    ],
+    [
+      "PERC",
+      1
+    ],
+    [
+      "PERC",
+      1
+    ],
+    [
+      "PERC",
+      0.8
+    ],
+    [
+      "PERC",
+      0.5
+    ],
+    [
+      "CLAP",
+      0.6
+    ],
+    [
+      "CYMBAL",
+      0.7
+    ],
+    [
+      "BASS",
+      0.6
+    ],
+    [
+      "FX",
+      0.35
+    ],
+    [
+      "ATMOS",
+      0.3
+    ]
+  ],
+  "kick": {
+    "pattern": {
+      "four": 1
+    },
+    "rumble": 0.3,
+    "params": {
+      "DRIVE": [
+        0.1,
+        0.4
+      ]
+    }
+  },
+  "hat": {
+    "pattern": {
+      "sixteenths": 3,
+      "random": 1,
+      "euclid": 2
+    }
+  },
+  "cymbal": {
+    "pattern": {
+      "ride": 3,
+      "offbeat": 1
+    }
+  },
+  "perc": {
+    "seq": {
+      "euclid": 2,
+      "tomloop": 2,
+      "random": 1
+    },
+    "voice": {
+      "fm": 2,
+      "kit": 3,
+      "reso": 3,
+      "lpg": 1
+    },
+    "odd": 0.45,
+    "melodic": 0.5,
+    "density": [
+      0.25,
+      0.5
+    ],
+    "reso": {
+      "metal": 2,
+      "bois": 3,
+      "choc": 1
+    }
+  },
+  "groove": {
+    "swing": [
+      0.7,
+      0.05,
+      0.14
+    ]
+  },
+  "bass": {
+    "phrase": {
+      "onenote": 2,
+      "rolling": 1
+    },
+    "voice": {
+      "fm": 1,
+      "sub": 2
+    }
+  },
+  "fx": {
+    "kind": {
+      "zap": 3,
+      "riser": 1
+    }
+  },
+  "send": {
+    "delay": {
+      "PERC": 0.4
+    }
+  },
+  "mix": {
+    "sidechain": 0.3
+  },
+  "space": 0.7,
+  "kits": {
+    "PERCUSSION": 4,
+    "909 STYLE": 2,
+    "INDUS": 1
+  }
+}

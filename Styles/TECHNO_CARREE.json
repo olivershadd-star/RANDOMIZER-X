@@ -1,0 +1,162 @@
+// Techno carree : kick droit et lourd, rumble, basse qui roule.
+{
+  "format": 1,
+  "id": "TECHNO_CARREE",
+  "name": "Techno carree",
+  "family": "TECHNO",
+  "colour": "#c05a2a",
+  "description": "4/4 droit, kick avec rumble, basse qui roule, stabs. 128-134 BPM.",
+  "author": "ANKS Labs",
+  "version": 2,
+  "mod": { "sources": { "BASS": { "FOLLOW": 2, "STEPLFO": 2 } } },
+  "traits": [
+    "dark"
+  ],
+  "tempo": [
+    [
+      128,
+      132,
+      0.6
+    ],
+    [
+      132,
+      134,
+      0.4
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 3,
+      "phrygian": 1
+    }
+  },
+  "harmony": {
+    "p": 0.3
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "HAT",
+      1
+    ],
+    [
+      "HAT",
+      0.5
+    ],
+    {
+      "either": [
+        "CLAP",
+        "SNARE"
+      ],
+      "first": 0.8,
+      "p": 0.8
+    },
+    [
+      "PERC",
+      0.7
+    ],
+    [
+      "PERC",
+      0.4
+    ],
+    [
+      "CYMBAL",
+      0.4
+    ],
+    [
+      "BASS",
+      0.95
+    ],
+    [
+      "LEAD",
+      0.5
+    ],
+    [
+      "PAD",
+      0.25
+    ],
+    [
+      "ATMOS",
+      0.45
+    ],
+    [
+      "FX",
+      0.35
+    ]
+  ],
+  "kick": {
+    "pattern": {
+      "four": 1
+    },
+    "rumble": 0.6,
+    "rumbleLevel": [
+      0.5,
+      0.9
+    ],
+    "params": {
+      "DECAY": [
+        0.35,
+        0.6
+      ]
+    }
+  },
+  "hat": {
+    "pattern": {
+      "offbeat": 3,
+      "sixteenths": 2
+    },
+    "open": 0.4
+  },
+  "bass": {
+    "phrase": {
+      "rolling": 3,
+      "techno": 2,
+      "onenote": 1
+    },
+    "voice": {
+      "vco": 3,
+      "fm": 1,
+      "sub": 1
+    },
+    "cutoff": [
+      150,
+      600
+    ],
+    "engine": {
+      "ms1": 3,
+      "tone": 2,
+      "classic": 2
+    }
+  },
+  "lead": {
+    "phrase": {
+      "stab": 4,
+      "random": 1
+    },
+    "voice": {
+      "vco": 2,
+      "fm": 2
+    },
+    "engine": {
+      "ms1": 3,
+      "tone": 2,
+      "classic": 1
+    }
+  },
+  "mix": {
+    "sidechain": 0.7,
+    "sidechainDepth": [
+      0.4,
+      0.8
+    ]
+  },
+  "space": 0.9,
+  "kits": {
+    "909 STYLE": 4,
+    "INDUS": 1,
+    "ANKS KIT": 1
+  }
+}

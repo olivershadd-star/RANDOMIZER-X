@@ -1,0 +1,26 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "SNARE_PLAITS",
+  "name": "caisse Plaits",
+  "roles": [
+    "SNARE",
+    "CLAP"
+  ],
+  "weight": 0.8,
+  "recipe": {
+    "snare": {
+      "engine": "plaits",
+      "plaits": {
+        "22": 2,
+        "17": 1
+      }
+    },
+    "clap": {
+      "engine": "plaits",
+      "plaits": {
+        "17": 2,
+        "22": 1
+      }
+    }
+  }
+}

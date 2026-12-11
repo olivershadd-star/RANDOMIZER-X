@@ -1,0 +1,205 @@
+// Minimal (facon Richie Hawtin, Ricardo Villalobos, Robert Hood) :
+// tout est sec et pose, le groove vient des petits decalages.
+{
+  "format": 1,
+  "id": "MINIMAL",
+  "name": "Minimal",
+  "family": "TECHNO",
+  "colour": "#8fa0b0",
+  "description": "4/4 sec, clap decale, petits clics et percussions courtes, basse ronde et discrete. 118-126 BPM.",
+  "author": "ANKS Labs",
+  "version": 1,
+  "traits": [
+    "techfam"
+  ],
+  "tempo": [
+    [
+      118,
+      122,
+      0.6
+    ],
+    [
+      122,
+      126,
+      0.4
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 3,
+      "dorian": 2,
+      "phrygian": 1
+    }
+  },
+  "harmony": {
+    "p": 0.15
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "HAT",
+      1
+    ],
+    {
+      "either": [
+        "CLAP",
+        "SNARE"
+      ],
+      "first": 0.75,
+      "p": 0.9
+    },
+    [
+      "PERC",
+      0.85
+    ],
+    [
+      "PERC",
+      0.55
+    ],
+    [
+      "BASS",
+      0.9
+    ],
+    [
+      "LEAD",
+      0.3
+    ],
+    [
+      "CHORD",
+      0.3
+    ],
+    [
+      "ATMOS",
+      0.3
+    ],
+    [
+      "FX",
+      0.2
+    ]
+  ],
+  "beat": {
+    "minimal": 3,
+    "free": 1
+  },
+  "kick": {
+    "pattern": {
+      "four": 1
+    },
+    "ghost": 0.3,
+    "params": {
+      "DECAY": [
+        0.2,
+        0.35
+      ],
+      "PITCH": [
+        46,
+        54
+      ],
+      "CLICK": [
+        0.3,
+        0.6
+      ]
+    }
+  },
+  "hat": {
+    "pattern": {
+      "offbeat": 2,
+      "sixteenths": 1
+    },
+    "params": {
+      "DECAY": [
+        0.015,
+        0.05
+      ],
+      "METAL": [
+        0.2,
+        0.6
+      ]
+    }
+  },
+  "perc": {
+    "seq": {
+      "euclid": 2,
+      "random": 1
+    },
+    "voice": {
+      "fm": 3,
+      "lpg": 2,
+      "noise": 1
+    },
+    "melodic": 0.5,
+    "params": {
+      "DECAY": [
+        0.03,
+        0.12
+      ]
+    }
+  },
+  "groove": {
+    "swing": [
+      0.7,
+      0.05,
+      0.14
+    ]
+  },
+  "bass": {
+    "phrase": {
+      "onenote": 3,
+      "techno": 2,
+      "dub": 1
+    },
+    "voice": {
+      "sub": 3,
+      "vco": 2,
+      "fm": 1
+    },
+    "engine": {
+      "classic": 2,
+      "tone": 1
+    }
+  },
+  "lead": {
+    "phrase": {
+      "stab": 3,
+      "random": 1
+    },
+    "voice": {
+      "fm": 2,
+      "vco": 1
+    }
+  },
+  "chord": {
+    "rhythm": {
+      "stab": 2,
+      "dub": 2,
+      "offbeat": 1
+    },
+    "voice": {
+      "triad": 2,
+      "drift": 1
+    }
+  },
+  "grammar": {
+    "conditions": 0.8
+  },
+  "send": {
+    "delay": {
+      "PERC": 0.4,
+      "CHORD": 0.6
+    },
+    "reverb": {
+      "PERC": 0.3
+    }
+  },
+  "mix": {
+    "sidechain": 0.35
+  },
+  "space": 0.6,
+  "kits": {
+    "MINIMAL": 4,
+    "909 STYLE": 1
+  }
+}

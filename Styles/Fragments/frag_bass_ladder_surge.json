@@ -1,0 +1,38 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "BASS_LADDER_SURGE",
+  "name": "basse VCO + ladder Surge",
+  "roles": [
+    "BASS"
+  ],
+  "weight": 1,
+  "recipe": {
+    "bass": {
+      "engine": "classic",
+      "voice": "vco"
+    },
+    "filter": {
+      "surge": 1.0,
+      "models": {
+        "1": 2,
+        "7": 2,
+        "5": 1,
+        "6": 1
+      }
+    },
+    "osc": {
+      "surge": 0.8,
+      "unison": {
+        "BASS": 0.3
+      }
+    },
+    "mod": {
+      "sources": {
+        "BASS": {
+          "STEPLFO": 2,
+          "MACRO": 1
+        }
+      }
+    }
+  }
+}

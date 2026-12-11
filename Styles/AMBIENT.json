@@ -1,0 +1,315 @@
+// Ambient planant : nappes, drones, atmospheres, notes rares et lentes.
+{
+  "format": 1,
+  "id": "AMBIENT",
+  "name": "Ambient",
+  "family": "IDM / AMBIENT",
+  "colour": "#5090d0",
+  "description": "Nappes, drones et atmospheres, melodies lentes, beat lent et ethere (souvent). 60-88 BPM.",
+  "author": "ANKS Labs",
+  "version": 3,
+  "mod": {
+    "amount": 1.3,
+    "meta": 0.5,
+    "count": {
+      "PAD": [
+        3,
+        5
+      ],
+      "DRONE": [
+        3,
+        5
+      ],
+      "ATMOS": [
+        3,
+        6
+      ]
+    }
+  },
+  "traits": [
+    "harmonic",
+    "soft"
+  ],
+  "tempo": [
+    [
+      60,
+      72,
+      0.5
+    ],
+    [
+      72,
+      88,
+      0.5
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 1,
+      "dorian": 2,
+      "lydian": 2,
+      "major": 1
+    }
+  },
+  "harmony": {
+    "progressions": [
+      [
+        0,
+        5,
+        3,
+        4
+      ],
+      [
+        0,
+        3,
+        0,
+        4
+      ],
+      [
+        0,
+        6,
+        3,
+        5
+      ],
+      [
+        0,
+        2,
+        0,
+        5
+      ]
+    ],
+    "bars": [
+      4,
+      8
+    ],
+    "types": [
+      0,
+      1,
+      2,
+      1
+    ]
+  },
+  "parts": [
+    [
+      "PAD",
+      1
+    ],
+    [
+      "PAD",
+      0.4
+    ],
+    [
+      "DRONE",
+      0.85
+    ],
+    [
+      "ATMOS",
+      1
+    ],
+    [
+      "ATMOS",
+      0.6
+    ],
+    [
+      "LEAD",
+      0.6
+    ],
+    [
+      "CHORD",
+      0.45
+    ],
+    [
+      "BASS",
+      0.3
+    ],
+    [
+      "KICK",
+      0.55
+    ],
+    [
+      "HAT",
+      0.45
+    ],
+    [
+      "SNARE",
+      0.3
+    ],
+    [
+      "PERC",
+      0.45
+    ],
+    [
+      "FX",
+      0.35
+    ]
+  ],
+  "beat": {
+    "ambient": 5,
+    "free": 1
+  },
+  "kick": {
+    "pattern": {
+      "sparse": 1
+    },
+    "params": {
+      "DRIVE": [
+        0,
+        0.05
+      ],
+      "DECAY": [
+        0.5,
+        1.0
+      ],
+      "CLICK": [
+        0,
+        0.1
+      ]
+    }
+  },
+  "perc": {
+    "voice": {
+      "lpg": 2,
+      "reso": 4
+    },
+    "seq": {
+      "euclid": 1
+    },
+    "odd": 0.8,
+    "reso": {
+      "bois": 3,
+      "metal": 3
+    }
+  },
+  "bass": {
+    "phrase": {
+      "dub": 2,
+      "melodic": 1
+    },
+    "voice": {
+      "sub": 2,
+      "fm": 1
+    },
+    "follow": 1
+  },
+  "lead": {
+    "phrase": {
+      "random": 2,
+      "melodic": 2
+    },
+    "voice": {
+      "fm": 2,
+      "vco": 1
+    },
+    "div": [
+      1,
+      2,
+      2
+    ],
+    "change": [
+      0.02,
+      0.15
+    ]
+  },
+  "chord": {
+    "rhythm": {
+      "sustain": 3,
+      "dub": 1
+    }
+  },
+  "pad": {
+    "voice": {
+      "drift": 3,
+      "super": 1
+    },
+    "engine": {
+      "ms1": 4,
+      "tone": 1,
+      "classic": 1
+    }
+  },
+  "atmos": {
+    "kind": {
+      "noise": 2,
+      "dust": 2,
+      "crush": 1
+    },
+    "engine": {
+      "reso": 4,
+      "ms1": 2,
+      "classic": 1
+    }
+  },
+  "send": {
+    "reverb": {
+      "LEAD": 0.9,
+      "PERC": 0.9,
+      "HAT": 0.7,
+      "SNARE": 0.9,
+      "KICK": 0.3
+    },
+    "delay": {
+      "LEAD": 0.7,
+      "SNARE": 0.5,
+      "HAT": 0.3
+    }
+  },
+  "reverb": {
+    "size": [
+      0.75,
+      0.95
+    ]
+  },
+  "mix": {
+    "sidechain": 0.0,
+    "db": {
+      "PAD": 4,
+      "ATMOS": 4,
+      "DRONE": 3
+    }
+  },
+  "master": {
+    "glue": [
+      0.15,
+      0.3
+    ]
+  },
+  "space": 1.6,
+  "drone": {
+    "engine": {
+      "ms1": 3,
+      "reso": 3,
+      "classic": 1
+    }
+  },
+  "hat": {
+    "params": {
+      "TONE": [
+        4000,
+        7000
+      ],
+      "METAL": [
+        0.1,
+        0.4
+      ],
+      "DECAY": [
+        0.02,
+        0.06
+      ]
+    }
+  },
+  "snare": {
+    "params": {
+      "DECAY": [
+        0.15,
+        0.35
+      ],
+      "TONE": [
+        1200,
+        2600
+      ],
+      "SNAPPY": [
+        0.2,
+        0.5
+      ]
+    }
+  }
+}

@@ -1,0 +1,203 @@
+// Acidcore (hardcore francais annees 90, facon Laurent Ho / Liza 'N' Eliaz) :
+// kick tres sature, voix acid poussees a fond, hats rapides, rolls.
+{
+  "format": 1,
+  "id": "ACIDCORE",
+  "name": "Acidcore",
+  "family": "HARDCORE",
+  "colour": "#e8e030",
+  "description": "Kick tres sature, acid hurlante, hats rapides, rolls. 155-170 BPM.",
+  "author": "ANKS Labs",
+  "version": 2,
+  "traits": [
+    "industrial"
+  ],
+  "tempo": [
+    [
+      155,
+      162,
+      0.6
+    ],
+    [
+      162,
+      170,
+      0.4
+    ]
+  ],
+  "key": {
+    "scales": {
+      "phrygian": 2,
+      "minor": 2
+    }
+  },
+  "harmony": {
+    "p": 0.1
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "HAT",
+      1
+    ],
+    [
+      "HAT",
+      0.5
+    ],
+    [
+      "CLAP",
+      0.5
+    ],
+    [
+      "PERC",
+      0.5
+    ],
+    [
+      "BASS",
+      1
+    ],
+    [
+      "LEAD",
+      0.55
+    ],
+    [
+      "FX",
+      0.4
+    ],
+    [
+      "ATMOS",
+      0.2
+    ]
+  ],
+  "beat": {
+    "hardcore": 2,
+    "free": 2
+  },
+  "kick": {
+    "pattern": {
+      "four": 1
+    },
+    "engine": {
+      "classic": 1
+    },
+    "tuned": 0.6,
+    "params": {
+      "PITCH": [
+        48,
+        62
+      ],
+      "SWEEP": [
+        0.5,
+        0.9
+      ],
+      "DECAY": [
+        0.18,
+        0.32
+      ],
+      "DRIVE": [
+        0.85,
+        1.0
+      ],
+      "CLICK": [
+        0.4,
+        0.8
+      ],
+      "TONE": [
+        3000,
+        7000
+      ]
+    }
+  },
+  "hat": {
+    "pattern": {
+      "sixteenths": 2,
+      "offbeat": 2
+    }
+  },
+  "clap": {
+    "pattern": {
+      "backbeat": 2,
+      "roll": 1
+    }
+  },
+  "kits": {
+    "909 STYLE": 3,
+    "INDUS": 2
+  },
+  "bass": {
+    "phrase": {
+      "acid": 1
+    },
+    "voice": {
+      "acid": 1
+    },
+    "engine": {
+      "classic": 1
+    },
+    "acid": {
+      "lfo": 0.5,
+      "RES": [
+        0.7,
+        0.95
+      ],
+      "DRIVE": [
+        0.5,
+        1.0
+      ],
+      "ENVMOD": [
+        0.5,
+        0.9
+      ]
+    }
+  },
+  "lead": {
+    "phrase": {
+      "acid": 3,
+      "stab": 1
+    },
+    "voice": {
+      "acid": 3,
+      "fm": 1
+    },
+    "engine": {
+      "classic": 1
+    }
+  },
+  "treat": {
+    "surge": {
+      "KICK": 0.95,
+      "BASS": 0.6,
+      "LEAD": 0.5
+    },
+    "scatter": 0.35
+  },
+  "surge": {
+    "shapes": {
+      "10": 3,
+      "11": 3,
+      "12": 2,
+      "1": 1
+    },
+    "drive": {
+      "KICK": [
+        14,
+        26
+      ]
+    }
+  },
+  "mix": {
+    "sidechain": 0.3,
+    "db": {
+      "KICK": 1
+    }
+  },
+  "master": {
+    "glue": [
+      0.55,
+      0.75
+    ]
+  },
+  "space": 0.6
+}

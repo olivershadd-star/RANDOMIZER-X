@@ -1,0 +1,34 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "SNARE_RESONANTE",
+  "name": "caisse metallique resonante",
+  "roles": [
+    "SNARE",
+    "CLAP"
+  ],
+  "avoid": [
+    "soft"
+  ],
+  "weight": 1,
+  "recipe": {
+    "treat": {
+      "more": {
+        "SNARE": 0.9,
+        "CLAP": 0.9
+      }
+    },
+    "fx": {
+      "pool": {
+        "SNARE": {
+          "RES4": 2,
+          "STRINGRES": 1,
+          "COMBULATOR": 2
+        },
+        "CLAP": {
+          "RES4": 2,
+          "COMBULATOR": 2
+        }
+      }
+    }
+  }
+}

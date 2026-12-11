@@ -1,0 +1,230 @@
+// Techno suedoise annees 90 (facon Cari Lekebusch / Adam Beyer) :
+// boucles de toms et percussions metalliques qui tournent, basse discrete.
+{
+  "format": 1,
+  "id": "TECHNO_SUEDE",
+  "name": "Techno suedoise",
+  "family": "TECHNO",
+  "colour": "#e0a030",
+  "description": "Boucles de toms et de percussions, hats metalliques, basse minimale. 136-140 BPM.",
+  "author": "ANKS Labs",
+  "version": 3,
+  "mod": {
+    "sources": {
+      "BASS": {
+        "FOLLOW": 2,
+        "MACRO": 2,
+        "STEPLFO": 2
+      }
+    }
+  },
+  "traits": [
+    "techfam"
+  ],
+  "tempo": [
+    [
+      136,
+      138,
+      0.4
+    ],
+    [
+      138,
+      140,
+      0.6
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 2,
+      "phrygian": 2,
+      "dorian": 1
+    }
+  },
+  "harmony": {
+    "p": 0.2
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "HAT",
+      1
+    ],
+    [
+      "HAT",
+      0.6
+    ],
+    [
+      "PERC",
+      1
+    ],
+    [
+      "PERC",
+      0.85
+    ],
+    [
+      "PERC",
+      0.5
+    ],
+    {
+      "either": [
+        "CLAP",
+        "SNARE"
+      ],
+      "first": 0.7,
+      "p": 0.6
+    },
+    [
+      "CYMBAL",
+      0.5
+    ],
+    [
+      "BASS",
+      0.7
+    ],
+    [
+      "LEAD",
+      0.45
+    ],
+    [
+      "ATMOS",
+      0.3
+    ],
+    [
+      "FX",
+      0.3
+    ]
+  ],
+  "kick": {
+    "pattern": {
+      "four": 1
+    },
+    "ghost": 0.25,
+    "params": {
+      "DECAY": [
+        0.25,
+        0.45
+      ],
+      "PITCH": [
+        46,
+        56
+      ]
+    }
+  },
+  "hat": {
+    "pattern": {
+      "offbeat": 2,
+      "sixteenths": 2,
+      "euclid": 1
+    },
+    "params": {
+      "METAL": [
+        0.5,
+        0.95
+      ],
+      "TONE": [
+        6000,
+        10000
+      ]
+    }
+  },
+  "perc": {
+    "seq": {
+      "tomloop": 3,
+      "euclid": 2
+    },
+    "voice": {
+      "fm": 2,
+      "kit": 3,
+      "reso": 3
+    },
+    "melodic": 0.6,
+    "tom": 0.6,
+    "params": {
+      "DECAY": [
+        0.06,
+        0.25
+      ]
+    },
+    "loops": {
+      "poly": 0.3
+    },
+    "reso": {
+      "metal": 3,
+      "bois": 3,
+      "peigne": 1
+    }
+  },
+  "groove": {
+    "swing": [
+      0.6,
+      0.04,
+      0.12
+    ]
+  },
+  "bass": {
+    "phrase": {
+      "onenote": 2,
+      "techno": 2
+    },
+    "voice": {
+      "vco": 2,
+      "fm": 2,
+      "sub": 1
+    },
+    "engine": {
+      "ms1": 2,
+      "tone": 1,
+      "classic": 2
+    }
+  },
+  "lead": {
+    "phrase": {
+      "stab": 3,
+      "random": 1
+    },
+    "voice": {
+      "fm": 3,
+      "vco": 1
+    },
+    "engine": {
+      "ms1": 3,
+      "tone": 1,
+      "classic": 1
+    },
+    "ms1": [
+      "PLUCKS",
+      "TECHNO",
+      "ARPS"
+    ]
+  },
+  "fx": {
+    "kind": {
+      "zap": 2,
+      "riser": 1
+    }
+  },
+  "send": {
+    "delay": {
+      "PERC": 0.45
+    },
+    "reverb": {
+      "PERC": 0.4
+    }
+  },
+  "mix": {
+    "sidechain": 0.4,
+    "db": {
+      "PERC": 1
+    }
+  },
+  "space": 0.8,
+  "kits": {
+    "909 STYLE": 3,
+    "MINIMAL": 2,
+    "PERCUSSION": 3,
+    "ANKS KIT": 1
+  }
+}

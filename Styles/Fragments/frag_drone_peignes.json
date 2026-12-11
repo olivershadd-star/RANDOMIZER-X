@@ -1,0 +1,31 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "DRONE_PEIGNES",
+  "name": "drone de peignes",
+  "roles": [
+    "DRONE"
+  ],
+  "families": [
+    "INDUS",
+    "HARDCORE",
+    "IDM / AMBIENT"
+  ],
+  "weight": 1,
+  "recipe": {
+    "drone": {
+      "engine": "modular",
+      "modular": {
+        "peigne": 3,
+        "table": 2
+      }
+    },
+    "mod": {
+      "sources": {
+        "DRONE": {
+          "MACRO": 3
+        }
+      },
+      "meta": 0.6
+    }
+  }
+}

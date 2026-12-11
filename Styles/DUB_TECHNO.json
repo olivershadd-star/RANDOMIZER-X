@@ -1,0 +1,90 @@
+// Dub techno (facon Basic Channel / Deepchord / Echospace) :
+// un accord qui s'etire dans le delay a bande, des hats feutres, une basse ronde,
+// tout qui pompe sur le kick. Sombre, brumeux, hypnotique.
+{
+  "format": 1,
+  "id": "DUB_TECHNO",
+  "name": "Dub techno",
+  "family": "TECHNO",
+  "colour": "#3fa0a0",
+  "description": "Accords dub noyes dans l'echo a bande, ressort, brume, tout pompe sur le kick. 116-124 BPM.",
+  "author": "ANKS Labs",
+  "version": 1,
+  "traits": ["techfam", "dub", "dark"],
+  "tempo": [[116, 120, 0.5], [120, 124, 0.5]],
+  "key": { "scales": { "minor": 3, "dorian": 2, "phrygian": 1 } },
+  "harmony": { "p": 0.15, "bars": [4, 8] },
+  "parts": [
+    ["KICK", 1],
+    ["CHORD", 1],
+    ["HAT", 1],
+    ["HAT", 0.5],
+    ["BASS", 0.85],
+    ["PERC", 0.7],
+    { "either": ["SNARE", "CLAP"], "first": 0.5, "p": 0.45 },
+    ["ATMOS", 0.75],
+    ["PAD", 0.35],
+    ["DRONE", 0.3],
+    ["LEAD", 0.2],
+    ["FX", 0.25]
+  ],
+  "kick": {
+    "pattern": { "four": 1 },
+    "ghost": 0.15,
+    "rumble": 0.4,
+    "params": { "DECAY": [0.35, 0.6], "PITCH": [42, 50] }
+  },
+  "hat": {
+    "pattern": { "offbeat": 3, "sixteenths": 1, "euclid": 1 },
+    "open": 0.4,
+    "params": { "METAL": [0.2, 0.55], "TONE": [4500, 8000] }
+  },
+  "perc": {
+    "seq": { "euclid": 2, "tomloop": 1 },
+    "voice": { "fm": 2, "lpg": 2, "noise": 1 },
+    "density": [0.3, 0.55],
+    "params": { "DECAY": [0.05, 0.2] }
+  },
+  "chord": {
+    "rhythm": { "dub": 5, "offbeat": 1, "stab": 1 },
+    "voice": { "triad": 3, "drift": 2, "choir": 0.6 },
+    "engine": { "classic": 2, "tone": 1, "ms1": 1 },
+    "cutoff": [350, 1500]
+  },
+  "pad": { "voice": { "drift": 2, "choir": 1 } },
+  "bass": {
+    "phrase": { "onenote": 3, "techno": 2, "turing": 0.6 },
+    "voice": { "sub": 3, "vco": 2, "reese": 0.5 },
+    "engine": { "classic": 2, "tone": 1 },
+    "avoidKick": 0.5
+  },
+  "lead": {
+    "phrase": { "arpharm": 2, "turing": 1, "stab": 1 },
+    "voice": { "fm": 1, "formant": 1, "vco": 1 }
+  },
+  "atmos": { "engine": { "modular": 2, "classic": 1, "choir": 1 } },
+  "groove": { "swing": [0.5, 0.03, 0.08] },
+  "grammar": { "conditions": 0.75 },
+  "links": { "duck": 0.85, "gate": 0.25, "answer": 0.3 },
+  "dub": 3,
+  "bus": { "delay": { "DUBDELAY": 6, "DELAY": 1 } },
+  "fx": {
+    "kind": { "riser": 1, "zap": 1 },
+    "pool": {
+      "CHORD": { "DUBDELAY": 5, "SPRING": 2, "SCHORUS": 1 },
+      "PERC": { "SPRING": 2, "DUBDELAY": 2 },
+      "SNARE": { "SPRING": 3, "DUBDELAY": 2 },
+      "CLAP": { "SPRING": 3, "DUBDELAY": 2 }
+    }
+  },
+  "treat": { "more": { "CHORD": 1.0, "PERC": 0.7 }, "moreSecond": 0.6 },
+  "send": {
+    "delay": { "CHORD": 0.9, "PERC": 0.5, "SNARE": 0.5, "CLAP": 0.5, "HAT": 0.25 },
+    "reverb": { "CHORD": 0.6, "ATMOS": 0.7, "PAD": 0.6 }
+  },
+  "delay": { "feedback": [0.5, 0.75] },
+  "reverb": { "size": [0.6, 0.9] },
+  "mix": { "sidechain": 0.7, "db": { "CHORD": 1, "HAT": -2 } },
+  "space": 1.2,
+  "kits": { "909 STYLE": 2, "MINIMAL": 3, "ANKS KIT": 1 }
+}

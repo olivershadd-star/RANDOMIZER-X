@@ -1,0 +1,22 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "PERC_BOIS",
+  "name": "bois et peaux",
+  "roles": [
+    "PERC"
+  ],
+  "weight": 1,
+  "recipe": {
+    "perc": {
+      "voice": "modular",
+      "reso": {
+        "bois": 3,
+        "choc": 1
+      },
+      "excitations": [
+        "Bois et cordes",
+        "Classiques"
+      ]
+    }
+  }
+}

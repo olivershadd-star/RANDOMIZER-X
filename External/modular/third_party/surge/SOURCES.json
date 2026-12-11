@@ -1,0 +1,32 @@
+[
+  {
+    "name": "sst-effects",
+    "repo": "surge-synthesizer/sst-effects",
+    "sha": "987b39dcb2e2e61e6225c3bc390fd00da824d226"
+  },
+  {
+    "name": "sst-waveshapers",
+    "repo": "surge-synthesizer/sst-waveshapers",
+    "sha": "dd12f31a5a9016c9895e52d1a00eee0e1eebe6ce"
+  },
+  {
+    "name": "sst-basic-blocks",
+    "repo": "surge-synthesizer/sst-basic-blocks",
+    "sha": "143d75b05a63186ad25298227e903337d353a6dd"
+  },
+  {
+    "name": "sst-filters",
+    "repo": "surge-synthesizer/sst-filters",
+    "sha": "36cd4d23bc6ce5267477f25f6224f10361d7b654"
+  },
+  {
+    "name": "fmt",
+    "repo": "fmtlib/fmt",
+    "sha": "407c905e45ad75fc29bf0f9bb7c5c2fd3475976f"
+  },
+  {
+    "name": "surge",
+    "repo": "surge-synthesizer/surge",
+    "sha": "5bc43b6a4abaa4d132c71df3b7ea89b80777a14b"
+  }
+]

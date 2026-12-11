@@ -1,0 +1,201 @@
+// Techno indus : kick sature, rumble, metal et bruit, crushers.
+{
+  "format": 1,
+  "id": "INDUS_TECHNO",
+  "name": "Techno indus",
+  "family": "INDUS",
+  "colour": "#a02020",
+  "description": "Kick sature, rumble, percussions metalliques et bruitistes. 135-145 BPM.",
+  "author": "ANKS Labs",
+  "version": 3,
+  "traits": [
+    "industrial",
+    "dark"
+  ],
+  "tempo": [
+    [
+      135,
+      140,
+      0.5
+    ],
+    [
+      140,
+      145,
+      0.5
+    ]
+  ],
+  "key": {
+    "scales": {
+      "phrygian": 3,
+      "insen": 2,
+      "minor": 1
+    }
+  },
+  "harmony": {
+    "p": 0.1
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "HAT",
+      1
+    ],
+    [
+      "HAT",
+      0.4
+    ],
+    [
+      "CLAP",
+      0.6
+    ],
+    [
+      "PERC",
+      1
+    ],
+    [
+      "PERC",
+      0.7
+    ],
+    [
+      "PERC",
+      0.4
+    ],
+    [
+      "CYMBAL",
+      0.3
+    ],
+    [
+      "BASS",
+      0.6
+    ],
+    [
+      "DRONE",
+      0.5
+    ],
+    [
+      "ATMOS",
+      0.45
+    ],
+    [
+      "FX",
+      0.5
+    ]
+  ],
+  "beat": {
+    "electro_indus": 1,
+    "free": 4
+  },
+  "kick": {
+    "pattern": {
+      "four": 2,
+      "industrial": 2
+    },
+    "rumble": 0.55,
+    "params": {
+      "DRIVE": [
+        0.5,
+        1.0
+      ],
+      "DECAY": [
+        0.3,
+        0.55
+      ],
+      "TONE": [
+        2500,
+        7000
+      ]
+    }
+  },
+  "clap": {
+    "pattern": {
+      "industrial": 2,
+      "backbeat": 1
+    }
+  },
+  "hat": {
+    "pattern": {
+      "random": 2,
+      "sixteenths": 2,
+      "euclid": 1
+    }
+  },
+  "perc": {
+    "voice": {
+      "noise": 1,
+      "fm": 1,
+      "kit": 2,
+      "reso": 4
+    },
+    "seq": {
+      "euclid": 2,
+      "random": 1
+    },
+    "odd": 0.4,
+    "reso": {
+      "metal": 2,
+      "choc": 3,
+      "peigne": 2
+    }
+  },
+  "bass": {
+    "phrase": {
+      "onenote": 2,
+      "rolling": 2
+    },
+    "voice": {
+      "fm": 2,
+      "sub": 1,
+      "vco": 1
+    }
+  },
+  "drone": {
+    "kind": {
+      "fold": 2,
+      "pulse": 1,
+      "fm": 1
+    }
+  },
+  "atmos": {
+    "kind": {
+      "noise": 2,
+      "crush": 1
+    }
+  },
+  "fx": {
+    "kind": {
+      "zap": 1,
+      "riser": 2
+    }
+  },
+  "treat": {
+    "dist": {
+      "PERC": 0.5,
+      "HAT": 0.3
+    },
+    "crush": {
+      "PERC": 0.3,
+      "HAT": 0.2
+    },
+    "surge": {
+      "KICK": 0.5,
+      "PERC": 0.45
+    }
+  },
+  "mix": {
+    "sidechain": 0.6
+  },
+  "master": {
+    "glue": [
+      0.5,
+      0.7
+    ]
+  },
+  "space": 0.8,
+  "kits": {
+    "INDUS": 6,
+    "909 STYLE": 1
+  }
+}

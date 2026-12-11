@@ -1,0 +1,18 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "FX_METAL",
+  "name": "metal frappe long",
+  "roles": [
+    "FX"
+  ],
+  "weight": 1,
+  "recipe": {
+    "fx": {
+      "engine": "modular",
+      "reso": {
+        "metal": 3,
+        "peigne": 1
+      }
+    }
+  }
+}

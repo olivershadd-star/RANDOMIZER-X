@@ -1,0 +1,11 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments ») - 1.2.0
+{
+  "fragment": "PERC_DUB",
+  "name": "ressort et echo",
+  "roles": ["PERC", "SNARE", "CLAP"],
+  "weight": 0.9,
+  "recipe": {
+    "fx": { "pool": { "PERC": { "SPRING": 2, "DUBDELAY": 2, "SHORTDELAY": 1 }, "SNARE": { "SPRING": 3, "DUBDELAY": 1 }, "CLAP": { "SPRING": 3, "DUBDELAY": 1 } } },
+    "treat": { "more": { "PERC": 0.9, "SNARE": 0.85, "CLAP": 0.85 } }
+  }
+}

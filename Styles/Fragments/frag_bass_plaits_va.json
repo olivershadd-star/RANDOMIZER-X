@@ -1,0 +1,26 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "BASS_PLAITS_VA",
+  "name": "basse Plaits filtree",
+  "roles": [
+    "BASS"
+  ],
+  "weight": 1,
+  "recipe": {
+    "bass": {
+      "engine": "plaits",
+      "plaits": {
+        "0": 3,
+        "8": 1
+      }
+    },
+    "mod": {
+      "sources": {
+        "BASS": {
+          "STEPLFO": 3,
+          "FOLLOW": 2
+        }
+      }
+    }
+  }
+}

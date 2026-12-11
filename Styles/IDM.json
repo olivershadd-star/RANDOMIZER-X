@@ -1,0 +1,220 @@
+// IDM : rythmes casses et irreguliers, longueurs impaires, textures crushees.
+{
+  "format": 1,
+  "id": "IDM",
+  "name": "IDM",
+  "family": "IDM / AMBIENT",
+  "colour": "#9070e0",
+  "description": "Rythmes irreguliers, longueurs impaires, melodies qui mutent, poussiere. 88-104 BPM.",
+  "author": "ANKS Labs",
+  "version": 3,
+  "mod": {
+    "amount": 1.2,
+    "sources": {
+      "LEAD": {
+        "STEPLFO": 3,
+        "MACRO": 1
+      },
+      "PERC": {
+        "STEPLFO": 3
+      }
+    },
+    "steplfo": {
+      "rates": {
+        "0": 1,
+        "1": 3,
+        "2": 2
+      },
+      "steps": {
+        "5": 2,
+        "7": 2,
+        "3": 1,
+        "16": 1
+      }
+    }
+  },
+  "tempo": [
+    [
+      88,
+      95,
+      0.5
+    ],
+    [
+      95,
+      104,
+      0.5
+    ]
+  ],
+  "key": {
+    "scales": {
+      "minor": 1,
+      "dorian": 2,
+      "lydian": 1,
+      "penta": 1
+    }
+  },
+  "harmony": {
+    "p": 0.6
+  },
+  "parts": [
+    [
+      "KICK",
+      0.9
+    ],
+    [
+      "SNARE",
+      0.8
+    ],
+    [
+      "HAT",
+      0.9
+    ],
+    [
+      "PERC",
+      0.9
+    ],
+    [
+      "PERC",
+      0.6
+    ],
+    [
+      "PERC",
+      0.3
+    ],
+    [
+      "BASS",
+      0.7
+    ],
+    [
+      "LEAD",
+      0.8
+    ],
+    [
+      "CHORD",
+      0.45
+    ],
+    [
+      "PAD",
+      0.35
+    ],
+    [
+      "ATMOS",
+      0.7
+    ],
+    [
+      "FX",
+      0.45
+    ]
+  ],
+  "beat": {
+    "idm": 5,
+    "breaks": 1,
+    "free": 1
+  },
+  "kick": {
+    "pattern": {
+      "idm": 3,
+      "broken": 1
+    }
+  },
+  "snare": {
+    "pattern": {
+      "idm": 3,
+      "broken": 1
+    }
+  },
+  "hat": {
+    "pattern": {
+      "euclid": 2,
+      "random": 2
+    },
+    "euclidSteps": [
+      11,
+      13,
+      15,
+      16
+    ]
+  },
+  "perc": {
+    "seq": {
+      "euclid": 2,
+      "random": 1
+    },
+    "voice": {
+      "fm": 2,
+      "lpg": 2,
+      "kit": 2,
+      "reso": 3
+    },
+    "odd": 0.7,
+    "reso": {
+      "bois": 2,
+      "metal": 2,
+      "peigne": 2
+    }
+  },
+  "groove": {
+    "swing": [
+      0.5,
+      0.06,
+      0.2
+    ]
+  },
+  "bass": {
+    "phrase": {
+      "melodic": 2,
+      "acid": 1,
+      "electro": 1
+    },
+    "voice": {
+      "fm": 2,
+      "vco": 1,
+      "acid": 1
+    }
+  },
+  "lead": {
+    "phrase": {
+      "random": 3,
+      "melodic": 1,
+      "arp": 1
+    },
+    "voice": {
+      "fm": 2,
+      "vco": 1
+    },
+    "change": [
+      0.05,
+      0.35
+    ]
+  },
+  "chord": {
+    "rhythm": {
+      "stab": 2,
+      "dub": 1
+    }
+  },
+  "atmos": {
+    "kind": {
+      "dust": 3,
+      "crush": 2
+    }
+  },
+  "treat": {
+    "crush": {
+      "PERC": 0.3,
+      "HAT": 0.25,
+      "LEAD": 0.2
+    },
+    "scatter": 0.3
+  },
+  "variation": {
+    "rhythm": 1.4
+  },
+  "space": 1.1,
+  "kits": {
+    "GLITCH": 4,
+    "LO-FI": 2,
+    "MINIMAL": 2,
+    "ELECTRO": 1
+  }
+}

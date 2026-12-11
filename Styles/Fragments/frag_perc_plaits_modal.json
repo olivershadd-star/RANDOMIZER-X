@@ -1,0 +1,27 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "PERC_PLAITS_MODAL",
+  "name": "percs modales Plaits",
+  "roles": [
+    "PERC"
+  ],
+  "weight": 1.2,
+  "recipe": {
+    "perc": {
+      "voice": "plaits",
+      "plaits": {
+        "20": 3,
+        "19": 2
+      }
+    },
+    "fx": {
+      "pool": {
+        "PERC": {
+          "SHORTDELAY": 2,
+          "GRANULAR": 1,
+          "FRAGMENT": 1
+        }
+      }
+    }
+  }
+}

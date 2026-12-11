@@ -1,0 +1,35 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "PAD_GRANULAIRE",
+  "name": "nappe granulaire",
+  "roles": [
+    "PAD"
+  ],
+  "weight": 1,
+  "recipe": {
+    "treat": {
+      "more": {
+        "PAD": 1.0
+      },
+      "moreSecond": 0.7
+    },
+    "fx": {
+      "pool": {
+        "PAD": {
+          "GRANULAR": 3,
+          "FREEZE": 2,
+          "SHEPARD": 1
+        }
+      }
+    },
+    "mod": {
+      "count": {
+        "PAD": [
+          3,
+          5
+        ]
+      },
+      "meta": 0.6
+    }
+  }
+}

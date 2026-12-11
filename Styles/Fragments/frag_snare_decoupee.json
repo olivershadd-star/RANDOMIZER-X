@@ -1,0 +1,38 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "SNARE_DECOUPEE",
+  "name": "caisse decoupee",
+  "roles": [
+    "SNARE",
+    "CLAP"
+  ],
+  "families": [
+    "INDUS",
+    "HARDCORE",
+    "IDM / AMBIENT",
+    "ELECTRO"
+  ],
+  "weight": 1,
+  "recipe": {
+    "treat": {
+      "more": {
+        "SNARE": 0.9,
+        "CLAP": 0.9
+      },
+      "moreSecond": 0.6
+    },
+    "fx": {
+      "pool": {
+        "SNARE": {
+          "FRAGMENT": 3,
+          "MICROGATE": 1,
+          "BITCRUSH": 1
+        },
+        "CLAP": {
+          "FRAGMENT": 3,
+          "MICROGATE": 1
+        }
+      }
+    }
+  }
+}

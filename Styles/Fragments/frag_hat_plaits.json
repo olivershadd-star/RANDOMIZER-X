@@ -1,0 +1,18 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "HAT_PLAITS",
+  "name": "metal Plaits",
+  "roles": [
+    "HAT",
+    "CYMBAL"
+  ],
+  "weight": 1,
+  "recipe": {
+    "hat": {
+      "engine": "plaits"
+    },
+    "cymbal": {
+      "engine": "plaits"
+    }
+  }
+}

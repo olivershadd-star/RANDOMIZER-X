@@ -1,0 +1,279 @@
+// Hardcore industriel (facon The Outside Agency / Ophidian / Manu le Malin) :
+// kick hardcore distordu avec sa queue accordee, metal et noise, nappes sombres, cassures.
+{
+  "format": 1,
+  "id": "HARDCORE_INDUS",
+  "name": "Hardcore industriel",
+  "family": "HARDCORE",
+  "colour": "#e05a20",
+  "description": "Kick hardcore distordu et accorde, metal, noise, nappes sombres, cassures. 168-185 BPM.",
+  "author": "ANKS Labs",
+  "version": 2,
+  "mod": {
+    "sources": {
+      "BASS": {
+        "STEPLFO": 3
+      }
+    }
+  },
+  "traits": [
+    "industrial",
+    "dark"
+  ],
+  "tempo": [
+    [
+      168,
+      176,
+      0.6
+    ],
+    [
+      176,
+      185,
+      0.4
+    ]
+  ],
+  "key": {
+    "scales": {
+      "phrygian": 3,
+      "minor": 2,
+      "harmonic": 1
+    }
+  },
+  "harmony": {
+    "p": 0.35,
+    "progressions": [
+      [
+        0,
+        5,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        6
+      ],
+      [
+        0,
+        3,
+        4,
+        0
+      ]
+    ],
+    "bars": [
+      4
+    ]
+  },
+  "parts": [
+    [
+      "KICK",
+      1
+    ],
+    [
+      "SNARE",
+      0.55
+    ],
+    [
+      "HAT",
+      0.85
+    ],
+    [
+      "PERC",
+      1
+    ],
+    [
+      "PERC",
+      0.6
+    ],
+    [
+      "CYMBAL",
+      0.3
+    ],
+    [
+      "PAD",
+      0.5
+    ],
+    [
+      "DRONE",
+      0.5
+    ],
+    [
+      "ATMOS",
+      0.5
+    ],
+    [
+      "FX",
+      0.6
+    ],
+    [
+      "LEAD",
+      0.3
+    ],
+    [
+      "BASS",
+      0.15
+    ]
+  ],
+  "beat": {
+    "hardcore": 3,
+    "free": 1
+  },
+  "kick": {
+    "pattern": {
+      "four": 4,
+      "industrial": 1
+    },
+    "engine": {
+      "classic": 1
+    },
+    "tuned": 1,
+    "params": {
+      "PITCH": [
+        42,
+        55
+      ],
+      "SWEEP": [
+        0.6,
+        1.0
+      ],
+      "PTIME": [
+        30,
+        70
+      ],
+      "DECAY": [
+        0.5,
+        0.9
+      ],
+      "DRIVE": [
+        0.9,
+        1.0
+      ],
+      "CLICK": [
+        0.3,
+        0.6
+      ],
+      "TONE": [
+        2000,
+        5000
+      ]
+    }
+  },
+  "snare": {
+    "pattern": {
+      "industrial": 2,
+      "backbeat": 1,
+      "roll": 1
+    }
+  },
+  "hat": {
+    "pattern": {
+      "offbeat": 2,
+      "sixteenths": 1
+    }
+  },
+  "kits": {
+    "INDUS": 6
+  },
+  "perc": {
+    "voice": {
+      "reso": 4,
+      "kit": 2,
+      "noise": 1
+    },
+    "reso": {
+      "choc": 3,
+      "metal": 3,
+      "peigne": 2
+    }
+  },
+  "pad": {
+    "engine": {
+      "ms1": 4,
+      "classic": 1
+    },
+    "ms1": [
+      "PADS",
+      "TEXTURES",
+      "DRONES"
+    ]
+  },
+  "drone": {
+    "engine": {
+      "ms1": 2,
+      "reso": 2
+    }
+  },
+  "lead": {
+    "phrase": {
+      "stab": 3,
+      "melodic": 1
+    },
+    "engine": {
+      "ms1": 3,
+      "classic": 1
+    },
+    "ms1": [
+      "INDUS",
+      "LEADS"
+    ]
+  },
+  "fx": {
+    "engine": {
+      "reso": 3,
+      "classic": 1
+    },
+    "pool": {
+      "SNARE": {
+        "BITCRUSH": 3,
+        "RINGMOD": 2,
+        "FRAGMENT": 2
+      }
+    }
+  },
+  "treat": {
+    "surge": {
+      "KICK": 1.0,
+      "PERC": 0.5,
+      "SNARE": 0.5
+    },
+    "scatter": 0.35
+  },
+  "surge": {
+    "shapes": {
+      "11": 4,
+      "10": 2,
+      "12": 2,
+      "14": 1
+    },
+    "drive": {
+      "KICK": [
+        18,
+        30
+      ]
+    }
+  },
+  "reverb": {
+    "size": [
+      0.7,
+      0.95
+    ]
+  },
+  "mix": {
+    "sidechain": 0.7,
+    "sidechainDepth": [
+      0.5,
+      0.9
+    ],
+    "db": {
+      "KICK": 1
+    }
+  },
+  "master": {
+    "glue": [
+      0.55,
+      0.75
+    ]
+  },
+  "space": 1.1
+}

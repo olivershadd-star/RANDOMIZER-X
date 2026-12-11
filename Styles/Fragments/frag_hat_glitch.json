@@ -1,0 +1,47 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "HAT_GLITCH",
+  "name": "hats glitch",
+  "roles": [
+    "HAT"
+  ],
+  "families": [
+    "IDM / AMBIENT",
+    "INDUS",
+    "ELECTRO",
+    "HARDCORE"
+  ],
+  "avoid": [
+    "soft"
+  ],
+  "weight": 1,
+  "recipe": {
+    "treat": {
+      "more": {
+        "HAT": 0.9
+      }
+    },
+    "fx": {
+      "pool": {
+        "HAT": {
+          "FRAGMENT": 2,
+          "BITCRUSH": 1,
+          "FREQSHIFT": 1
+        }
+      }
+    },
+    "mod": {
+      "count": {
+        "HAT": [
+          1,
+          3
+        ]
+      },
+      "sources": {
+        "HAT": {
+          "STEPLFO": 1
+        }
+      }
+    }
+  }
+}

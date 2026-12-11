@@ -1,0 +1,18 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "BASS_RMC7",
+  "name": "basse RMC7",
+  "roles": [
+    "BASS"
+  ],
+  "weight": 0.8,
+  "recipe": {
+    "bass": {
+      "engine": "tone",
+      "tone": [
+        "BASS",
+        "SEQ"
+      ]
+    }
+  }
+}

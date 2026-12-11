@@ -1,0 +1,23 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "LEAD_PLAITS",
+  "name": "lead Plaits",
+  "roles": [
+    "LEAD"
+  ],
+  "weight": 1,
+  "recipe": {
+    "lead": {
+      "engine": "plaits"
+    },
+    "fx": {
+      "pool": {
+        "LEAD": {
+          "SDELAY": 2,
+          "FLANGER": 1,
+          "GRANULAR": 1
+        }
+      }
+    }
+  }
+}

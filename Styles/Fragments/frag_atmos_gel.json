@@ -1,0 +1,26 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "ATMOS_GEL",
+  "name": "resonance gelee",
+  "roles": [
+    "ATMOS",
+    "DRONE"
+  ],
+  "weight": 1,
+  "recipe": {
+    "atmos": {
+      "engine": "modular",
+      "modular": {
+        "gel": 3,
+        "grain": 1
+      }
+    },
+    "drone": {
+      "engine": "modular",
+      "modular": {
+        "gel": 2,
+        "souffle": 2
+      }
+    }
+  }
+}

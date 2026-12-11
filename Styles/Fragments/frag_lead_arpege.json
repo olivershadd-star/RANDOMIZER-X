@@ -1,0 +1,10 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments ») - 1.2.0
+{
+  "fragment": "LEAD_ARPEGE",
+  "name": "arpege de l'harmonie",
+  "roles": ["LEAD"],
+  "weight": 0.8,
+  "recipe": {
+    "lead": { "phrase": "arpharm", "voice": { "fm": 2, "vco": 2 } }
+  }
+}

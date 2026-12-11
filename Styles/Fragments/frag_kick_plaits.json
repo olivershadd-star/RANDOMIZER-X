@@ -1,0 +1,34 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments »)
+{
+  "fragment": "KICK_PLAITS",
+  "name": "kick Plaits",
+  "roles": [
+    "KICK"
+  ],
+  "families": [
+    "TECHNO",
+    "INDUS",
+    "HARDCORE",
+    "ELECTRO"
+  ],
+  "weight": 1,
+  "recipe": {
+    "kick": {
+      "engine": "plaits"
+    },
+    "treat": {
+      "more": {
+        "KICK": 0.4
+      }
+    },
+    "fx": {
+      "pool": {
+        "KICK": {
+          "COMP": 2,
+          "SLEWER": 1,
+          "TREEMONSTER": 1
+        }
+      }
+    }
+  }
+}

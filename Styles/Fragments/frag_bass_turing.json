@@ -1,0 +1,10 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments ») - 1.2.0
+{
+  "fragment": "BASS_TURING",
+  "name": "basse machine de Turing",
+  "roles": ["BASS"],
+  "weight": 0.8,
+  "recipe": {
+    "bass": { "phrase": "turing", "voice": { "vco": 2, "fm": 1, "reese": 1, "sub": 1 } }
+  }
+}

@@ -1,0 +1,13 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments ») - 1.2.0
+{
+  "fragment": "BASS_REESE",
+  "name": "reese sombre",
+  "roles": ["BASS"],
+  "families": ["TECHNO", "INDUS", "HARDCORE", "ELECTRO"],
+  "avoid": ["soft"],
+  "weight": 1.2,
+  "recipe": {
+    "bass": { "voice": "reese", "engine": "classic" },
+    "fx": { "pool": { "BASS": { "COMP": 2, "TILTEQ": 1, "BITCRUSH": 1 } } }
+  }
+}

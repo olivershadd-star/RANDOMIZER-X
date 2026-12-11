@@ -1,0 +1,84 @@
+name: Build Windows VST3 + Standalone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Lire le numero de version
+        id: version
+        shell: pwsh
+        run: |
+          $match = Select-String -Path CMakeLists.txt -Pattern 'project\([A-Za-z0-9_]+ VERSION ([0-9.]+)'
+          $version = $match.Matches[0].Groups[1].Value
+          $exists = git tag --list "v$version"
+          $publish = (-not $exists) -and ('${{ github.event_name }}' -ne 'pull_request') -and ('${{ github.ref }}' -eq 'refs/heads/main')
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "publish=$($publish.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $version - publication : $publish"
+      - name: Configure MSVC x64
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - name: Build Release
+        run: cmake --build build --config Release --parallel 2 --target RANDOMIZER_VST3 RANDOMIZER_Standalone randomizer_tests randomizer_plugin_tests
+      - name: Tests (moteur, generateur, plugin)
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error --parallel 2 -E RANDOMIZER_Engines
+      - name: Check Windows artifacts
+        shell: pwsh
+        run: |
+          $root = 'build/RANDOMIZER_artefacts/Release'
+          $plugin = "$root/VST3/RANDOMIZER X.vst3/Contents/x86_64-win/RANDOMIZER X.vst3"
+          $standalone = "$root/Standalone/RANDOMIZER X.exe"
+          foreach ($file in @($plugin, $standalone)) {
+            if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing build artifact: $file" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RANDOMIZER-Interface
+          if-no-files-found: warn
+          path: build/RANDOMIZER-*.png
+      - name: Preparer le ZIP numerote
+        if: steps.version.outputs.publish == 'true'
+        shell: pwsh
+        run: |
+          $name = "RANDOMIZER-X-Windows-x64-${{ steps.version.outputs.version }}"
+          $dir = "release/$name"
+          New-Item -ItemType Directory -Force "$dir/VST3","$dir/Application","$dir/Styles (exemples)" | Out-Null
+          Copy-Item "build/RANDOMIZER_artefacts/Release/VST3/RANDOMIZER X.vst3" "$dir/VST3/" -Recurse -Force
+          Copy-Item "build/RANDOMIZER_artefacts/Release/Standalone/RANDOMIZER X.exe" "$dir/Application/"
+          Copy-Item Styles/*.json "$dir/Styles (exemples)/"
+          Copy-Item README.md "$dir/"
+          Copy-Item STYLES.md "$dir/"
+          Compress-Archive -Path $dir -DestinationPath "release/$name.zip" -Force
+          Get-ChildItem release
+      - name: Publier la version (onglet Releases)
+        if: steps.version.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: RANDOMIZER X ${{ steps.version.outputs.version }}
+          prerelease: true
+          files: release/*.zip
+          body: |
+            **RANDOMIZER X : rack modulaire qui se cable tout seul (ANKS Labs, gratuit).** Version de test.
+
+            1. Telecharge `RANDOMIZER-X-Windows-x64-${{ steps.version.outputs.version }}.zip` ci-dessous (rubrique *Assets*), puis clic droit, **Extraire tout**.
+            2. **Plugin pour Ableton** : copie le dossier `VST3\RANDOMIZER X.vst3` dans `C:\Program Files\Common Files\VST3`.
+            3. Dans Live : **Preferences, Plug-ins, Dossier systeme VST3 = On**, puis **Relancer l'analyse**. RANDOMIZER X apparait sous **Plug-ins, ANKS Labs**.
+            4. **Sans Ableton** : lance `Application\RANDOMIZER X.exe` (bouton **lecture** rond en haut a droite pour faire tourner le rack).
+
+            *Windows peut afficher « Windows a protege votre ordinateur » : Informations complementaires, puis Executer quand meme (programme gratuit non signe).*
+
+            **EN :** Download the zip, extract it, copy `VST3\RANDOMIZER X.vst3` to `C:\Program Files\Common Files\VST3`, rescan plug-ins in your DAW. Or run `Application\RANDOMIZER X.exe`.

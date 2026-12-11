@@ -1,0 +1,14 @@
+// Fragment de recette RANDOMIZER (voir STYLES.md, « Fragments ») - 1.2.0
+{
+  "fragment": "CHORD_DUB",
+  "name": "accords dub",
+  "roles": ["CHORD"],
+  "families": ["TECHNO", "IDM / AMBIENT", "INDUS"],
+  "weight": 1.2,
+  "recipe": {
+    "chord": { "rhythm": { "dub": 3, "offbeat": 1 }, "voice": { "triad": 2, "drift": 1 }, "engine": "classic", "cutoff": [400, 1600] },
+    "fx": { "pool": { "CHORD": { "DUBDELAY": 4, "SPRING": 2, "SCHORUS": 1 } } },
+    "treat": { "more": { "CHORD": 1.0 }, "moreSecond": 0.6 },
+    "send": { "delay": { "CHORD": 1 } }
+  }
+}
