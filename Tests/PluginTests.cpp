@@ -599,6 +599,14 @@ int main()
         p.keepTracks = true;
     }
 
+    // Le tempo local est utilisé par le transport interne, y compris les décimales.
+    p.setSongOn (false);
+    p.doSetTempo (142.5);
+    p.setPreviewBar (0.0);
+    render (p, 48000, 256);
+    require (std::abs (p.getPlayPos16() - 9.5) < 0.01, "Tempo manuel : lecture locale");
+    require (std::abs (p.getModel().tempo - 142.5) < 0.01, "Tempo manuel : décimales");
+
     // ------------------------------------------------ Arrange (1.0.0) : le morceau en blocs
     {
         p.setStyleIndex (0);
@@ -606,7 +614,7 @@ int main()
         p.waitForLevelJob();
         p.doStructureAuto();
         const auto& song = p.getSong();
-        require (song.on && song.sections.size() == 5, "Arrange : structure auto");
+        require (song.on && song.sections.size() >= 5, "Arrange : structure auto");
         // une piste qui joue à un endroit et se tait à un autre
         int t = -1, onBar = -1, offBar = -1;
         for (int i = 0; i < (int) p.getModel().parts.size() && t < 0; ++i)
@@ -639,6 +647,14 @@ int main()
             require (off.track[(size_t) t] < 1e-4, "Arrange : la piste joue hors de ses blocs");
             require (on.track[(size_t) t] > 0.01, "Arrange : la piste se tait dans son bloc");
             require (on.finite && off.finite, "Arrange : rendu invalide");
+            const auto numBlocks = p.getModel().parts[(size_t) t].blocks.size();
+            p.setSongOn (false);
+            setVar (p, t, 3);
+            p.setPreviewBar (offBar);
+            render (p, 4800, 256);
+            require (! p.getSong().on && p.getPlayingSlot (t) == 3, "Boucle : la grille commande encore la variante");
+            require (p.getModel().parts[(size_t) t].blocks.size() == numBlocks, "Boucle : grille perdue");
+            p.setSongOn (true);
             // Varier un bloc : il passe sur une autre variante
             const int before = p.getModel().parts[(size_t) t].blocks[0].slot;
             const int s2 = p.doVaryBlock (t, 0, 0.5f);
@@ -654,7 +670,8 @@ int main()
         const auto blocks0 = p.getModel().parts[0].blocks.size();
         p.doRandom();
         p.waitForLevelJob();
-        require (p.getSong().on && p.getModel().parts[0].blocks.size() == blocks0, "Arrange : perdu au RANDOM");
+        require (! p.getSong().on && p.getModel().parts[0].blocks.size() == blocks0,
+                 "RANDOM : la boucle doit reprendre et conserver la grille");
         // export du morceau (court)
         p.setSongLength (16);
         p.startSongExport();
@@ -663,7 +680,12 @@ int main()
         juce::File folder;
         require (p.takeSongExportResult (msg, folder) && folder.getChildFile ("00_Morceau.wav").existsAsFile(), "Arrange : export du morceau");
         std::printf ("   arrange : %s\n", msg.toRawUTF8());
-        p.setSongOn (false);
+        p.clearArrangement();
+        require (! p.getSong().on && p.getSong().sections.empty() && p.getSong().movement.empty()
+                 && std::all_of (p.getModel().parts.begin(), p.getModel().parts.end(),
+                                 [] (const auto& part) { return part.blocks.empty(); }), "Arrange : vider la grille");
+        require (p.undo() && ! p.getSong().sections.empty(), "Arrange : annuler le vidage");
+        p.clearArrangement();
     }
 
     // ------------------------------------------------ Rack (0.9.0) : poser, câbler, remplacer, retirer
@@ -776,6 +798,31 @@ int main()
         q.prepareToPlay (48000.0, 256);
         q.preview.store (true);
         require (render (q, 24000, 256).mainEnergy > 0.1, "rack restaure muet");
+    }
+
+    // Éditer la base d'un paramètre continu dans une variante déplace aussi
+    // les autres bases. Le passage à la mesure ou variante suivante ne l'annule pas.
+    {
+        p.setSongOn (false);
+        const auto basses = p.getModel().partsOfRole ("BASS");
+        require (! basses.empty(), "Boucle : basse de test");
+        if (! basses.empty())
+        {
+            const int track = basses.front();
+            const int filter = p.doAddModule (track, "VCF", 200.0f, 100.0f);
+            const int cutoff = rr::findModule ("VCF")->param ("CUTOFF");
+            const int lfo = p.doAddModSource (track, "LFO");
+            p.doAddRoute (track, lfo, filter, cutoff, 0);
+            const int route = (int) p.getModel().parts[(size_t) track].routes.size() - 1;
+            p.setRouteDepth (track, route, 0.25f);
+            setVar (p, track, 0);
+            render (p, 4096, 256);
+            require (std::isfinite (p.getModulatedKnob (filter, cutoff)), "Modulation : aucune mesure du potard");
+            p.setKnob (filter, cutoff, 400.0f);
+            setVar (p, track, 5);
+            render (p, 1024, 256);
+            require (std::abs (p.getKnob (filter, cutoff) - 400.0f) < 0.01f, "Boucle : l'édition du filtre saute au changement de variante");
+        }
     }
 
     // ------------------------------------------------ export

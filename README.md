@@ -1,10 +1,14 @@
-# RANDOMIZER X 0.1.2
+# RANDOMIZER X 0.1.3
 
 Édition expérimentale indépendante qui reprend le moteur et les outils d’édition de Randomizer 1.3. Les banques X de rythmes et de sons s’ajoutent aux tirages historiques. L’arrangement automatique propose également plusieurs formes selon la famille du style.
 
 En 0.1.2, les kicks générés des styles Techno, Techno indus comprise, jouent les quatre temps avec le même son dans toutes les variantes. Tu peux toujours modifier la piste à la main.
 
 **Un rack modulaire qui se câble tout seul, pour Ableton Live.** Gratuit, par ANKS Labs.
+
+Le bouton **Boucle / Arrangement** reste accessible dans toutes les vues. **Boucle** met en pause la lecture de la grille et sa courbe MOUVEMENT. **Vider la grille** efface l’arrangement et peut être annulé. Clique sur le BPM pour saisir le tempo de la lecture locale. Quand le transport d’Ableton joue, il fournit son tempo.
+
+Sur un potard modulé, l’aiguille blanche indique la valeur de base et le repère violet suit la valeur jouée. Tourner le potard recale le mouvement autour de la nouvelle valeur.
 
 Tu choisis un style, tu appuies sur **RANDOM** : RANDOMIZER X choisit les parties (kick, basse, hats, acid…), place les modules, tire les câbles, règle les boutons et écrit les motifs. Ça joue tout de suite. Ensuite tu gardes, tu jettes, tu retouches, et tu fais le morceau dans Ableton.
 

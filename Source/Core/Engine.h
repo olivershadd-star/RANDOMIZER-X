@@ -8,6 +8,7 @@
 
 #include <atomic>
 #include <memory>
+#include <limits>
 
 namespace rr
 {
@@ -57,6 +58,7 @@ public:
             rp.mute = pt.mute || (anySolo && ! pt.solo);
             rp.glide = pt.glide;
             rp.straightKick = pt.straightKick;
+            rp.stableDrumSound = pt.stableDrumSound;
             if (rp.straightKick && rp.noteMod >= 0 && rp.noteMod < nm)
             {
                 if (straightKickSequencers.empty()) straightKickSequencers.resize ((size_t) nm, false);
@@ -101,7 +103,8 @@ public:
                     if (t < 0)
                     {
                         const auto& pd = dm->desc->params[(size_t) r.dstParam];
-                        rp.targets.push_back ({ dm, r.dstParam, pd.min, pd.max, logScaled (pd) });
+                        rp.targets.push_back ({ dm, r.dst, r.dstParam, pd.min, pd.max, logScaled (pd), 0.0f,
+                                                std::make_unique<std::atomic<float>> (dm->p[(size_t) r.dstParam]) });
                         t = (int) rp.targets.size() - 1;
                     }
                     rr.target = t;
@@ -237,9 +240,38 @@ public:
         if (route >= 0 && route < (int) rs.size()) rs[(size_t) route].depth[(size_t) slot] = d;
     }
     void setMute (int part, bool m) { if (part >= 0 && part < (int) parts.size()) parts[(size_t) part].mute = m; }
+    void offsetParam (int module, int param, float offset)
+    {
+        if (module < 0 || module >= (int) mods.size()) return;
+        auto& m = *mods[(size_t) module];
+        if (! m.desc || param < 0 || param >= (int) m.p.size()) return;
+        const auto shift = [&] (float& base) { base = offsetKnob (m.desc->params[(size_t) param], base, offset); };
+        shift (m.p[(size_t) param]);
+        for (auto& part : parts)
+            for (size_t k = 0; k < part.mods.size(); ++k)
+                if (part.mods[k] == module)
+                {
+                    if (k < part.from.size() && (size_t) param < part.from[k].size()) shift (part.from[k][(size_t) param]);
+                    for (auto& slot : part.slots)
+                        if (k < slot.p.size() && (size_t) param < slot.p[k].size()) shift (slot.p[k][(size_t) param]);
+                    return;
+                }
+    }
+
+    float modulatedParam (int module, int param) const
+    {
+        for (const auto& part : parts)
+            for (const auto& target : part.targets)
+                if (target.module == module && target.k == param) return target.live->load (std::memory_order_relaxed);
+        return std::numeric_limits<float>::quiet_NaN();
+    }
+
     // arrange (1.0.0) : 0 = la piste se tait (fondu de 5 ms), glideBars > 0 = la prochaine variante glisse sur ce nombre de mesures
     void setSong (const float* gains, const float* glideBars)
     {
+        if (songControlsActive && ! gains)
+            for (auto& part : parts) { part.cur = -1; part.glideLen = 0.0; }
+        songControlsActive = gains != nullptr;
         for (int t = 0; t < kMaxTracks; ++t)
         {
             songGain[(size_t) t] = gains ? gains[t] : 1.0f;
@@ -490,7 +522,15 @@ private:
         std::array<float, kNumSlots> depth {};
         float cur = 0.0f, meta = 0.0f;
     };
-    struct RTarget { Module* m; int k; float lo, hi; bool log; float acc = 0.0f; };
+    struct RTarget
+    {
+        Module* m;
+        int module, k;
+        float lo, hi;
+        bool log;
+        float acc;
+        std::unique_ptr<std::atomic<float>> live;
+    };
     struct RPart;
 
     // Modulation : chaque réglage visé = sa valeur + la somme des liaisons (profondeur de la variante en cours)
@@ -516,6 +556,7 @@ private:
             float v = t.log ? base * std::exp2 (t.acc * 4.0f) : base + t.acc * (t.hi - t.lo) * 0.5f;
             v = v < t.lo ? t.lo : (v > t.hi ? t.hi : v);
             t.m->mo[(size_t) t.k] = v - base;
+            t.live->store (v, std::memory_order_relaxed);
         }
     }
 
@@ -529,7 +570,7 @@ private:
         int chordHeld[4] { -1, -1, -1, -1 };
         int sendA = -1, sendB = -1;
         float fader = 1.0f, song = 1.0f;
-        bool straightKick = false;
+        bool straightKick = false, stableDrumSound = false;
         bool mute = false, glide = false;
         int cur = -1;
         std::array<SlotState, kNumSlots> slots;
@@ -559,6 +600,7 @@ private:
     std::array<float, 2> busGain { { 1.0f, 1.0f } }, busGainCur { { 1.0f, 1.0f } }, busPk { { 0.0f, 0.0f } };
     std::array<float, kMaxTracks> trackGain {};
     std::array<float, kMaxTracks> songGain {}, songGlide {};
+    bool songControlsActive = false;
     float songCoef = 0.01f;
 
     // Pistes liées (1.2.0)
@@ -653,7 +695,7 @@ private:
                     for (size_t pi = 0; pi < parts.size(); ++pi)
                     {
                         const int ro = parts[pi].role;
-                        if ((ro == 1 || ro == 2 || ro == 5 || ro == 6 || ro == 7 || ro == 8 || ro == 12) && parts[pi].sendB >= 0 && partPeaks[pi] > 0.002f && ! parts[pi].mute)
+                        if ((ro == 1 || ro == 2 || ro == 5 || ro == 6 || ro == 7 || ro == 8 || ro == 12) && ! parts[pi].stableDrumSound && parts[pi].sendB >= 0 && partPeaks[pi] > 0.002f && ! parts[pi].mute)
                             cand.push_back ((int) pi);
                     }
                     if (cand.empty() || ! busMods[1]) surpriseKind = 1;

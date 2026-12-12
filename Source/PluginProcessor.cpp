@@ -233,13 +233,15 @@ void RandomizerProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     const SongPlan* plan = songPlan.load (std::memory_order_acquire);
 
     // nouveau rack prêt ? (jamais bloquant)
-    if (swapMutex.try_lock())
+    const bool engineAvailable = swapMutex.try_lock();
+    if (engineAvailable)
     {
         if (pendingFresh) { std::swap (active, pending); pendingFresh = false; }
         swapMutex.unlock();
     }
 
     // commandes de l'interface
+    if (engineAvailable)
     {
         int s1, n1, s2, n2;
         fifo.prepareToRead (fifo.getNumReady(), s1, n1, s2, n2);
@@ -249,6 +251,7 @@ void RandomizerProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
             switch (c.type)
             {
                 case SetParam: active->setParam (c.a, c.b, c.v, true); break;
+                case OffsetParam: if (active->buildId == c.build) active->offsetParam (c.a, c.b, c.v); break;
                 case SetMute: active->setMute (c.a, c.v > 0.5f); break;
                 case SetGlide: active->setGlide (c.a, c.v > 0.5f); break;
                 case SetGlue: active->setGlue (c.v); break;
@@ -300,6 +303,10 @@ void RandomizerProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     hostHasTempo.store (hasBpm);
     hostPlaying.store (playing);
     const bool songMode = plan && plan->on;
+    if (songMode && ! songWasActive)
+        std::fill_n (songLastSlot, kMaxTracks, 0);
+    songWasActive = songMode;
+    if (! playing && preview.load()) bpm = styleTempo.load();
     if (! playing)
     {
         const double jump = previewJump.exchange (-1.0);
@@ -436,6 +443,7 @@ void RandomizerProcessor::doRandom()
         for (int t = 0; t < kMaxTracks; ++t) if (! validTrack (t) || ! model.parts[(size_t) t].locked) resetTrackParams (t);
     }
     restoreSong (memo);
+    model.song.on = false;
     rebuildRuntime();
     scheduleAutoLevel ({});
 }
@@ -643,30 +651,54 @@ float RandomizerProcessor::getKnob (int module, int param) const
     return ms.p[(size_t) param];
 }
 
+float RandomizerProcessor::getModulatedKnob (int module, int param)
+{
+    std::lock_guard<std::mutex> lock (swapMutex);
+    return active && active->buildId == builtId ? active->modulatedParam (module, param)
+                                                : std::numeric_limits<float>::quiet_NaN();
+}
+
 void RandomizerProcessor::setKnob (int module, int param, float value)
 {
     if (module < 0 || module >= (int) model.modules.size()) return;
     auto& ms = model.modules[(size_t) module];
     auto* d = findModule (ms.type);
     if (! d || param < 0 || param >= (int) ms.p.size()) return;
-    const bool varies = d->params[(size_t) param].varies;
+    const auto& desc = d->params[(size_t) param];
+    value = clampf (value, desc.min, desc.max);
+    const bool varies = desc.varies;
+    bool relative = false;
+    float offset = 0.0f;
     int part = ms.part;
     if (part >= 0 && part < (int) model.parts.size())
     {
         auto& pt = model.parts[(size_t) part];
         int slot = getPlayingSlot (part);
+        const bool routed = std::any_of (pt.routes.begin(), pt.routes.end(), [module, param] (const auto& route)
+            { return route.dst == module && route.dstParam == param; });
+        relative = varies && desc.steps == 0 && ! desc.rebuild && (routed || ! model.song.on);
+        if (relative)
+        {
+            const float previous = getKnob (module, param);
+            offset = logScaled (desc) ? std::log2 (value / previous) : value - previous;
+        }
         for (size_t k = 0; k < pt.modules.size(); ++k)
             if (pt.modules[k] == module)
                 for (int s = 0; s < kNumSlots; ++s)
-                    if ((! varies || s == slot) && k < pt.slots[(size_t) s].p.size())
-                        pt.slots[(size_t) s].p[k][(size_t) param] = value;
-        if (! varies || slot == 0) ms.p[(size_t) param] = value;
+                    if ((! varies || relative || s == slot) && k < pt.slots[(size_t) s].p.size()
+                        && (size_t) param < pt.slots[(size_t) s].p[k].size())
+                    {
+                        auto& base = pt.slots[(size_t) s].p[k][(size_t) param];
+                        base = relative ? offsetKnob (desc, base, offset) : value;
+                    }
+        if (relative) ms.p[(size_t) param] = offsetKnob (desc, ms.p[(size_t) param], offset);
+        else if (! varies || slot == 0) ms.p[(size_t) param] = value;
         // la plage de tirage suit la main de l'utilisateur
         auto& rg = ms.range[(size_t) param];
         if (rg.second - rg.first > 1e-6f) { rg.first = std::min (rg.first, value); rg.second = std::max (rg.second, value); }
     }
     else ms.p[(size_t) param] = value;
-    post ({ SetParam, module, param, value });
+    post ({ relative ? OffsetParam : SetParam, module, param, relative ? offset : value, nullptr, builtId });
     // preset, kit, instrument : le module est reconstruit (un peu après, le temps de finir de tourner le bouton)
     if (d->params[(size_t) param].rebuild)
     {
@@ -1222,8 +1254,8 @@ std::pair<double, double> RandomizerProcessor::styleTempoRange() const
 
 void RandomizerProcessor::doSetTempo (double bpm)
 {
-    bpm = juce::jlimit (40.0, 250.0, std::round (bpm));
-    if (std::abs (bpm - model.tempo) < 0.5) return;
+    bpm = juce::jlimit (40.0, 250.0, std::round (bpm * 10.0) / 10.0);
+    if (std::abs (bpm - model.tempo) < 0.05) return;
     pushUndo();
     model.tempo = bpm;
     styleTempo.store (bpm);
@@ -1269,6 +1301,16 @@ void RandomizerProcessor::setSongOn (bool on)
 {
     if (model.song.on == on) return;
     model.song.on = on;
+    publishSongPlan();
+}
+
+void RandomizerProcessor::clearArrangement()
+{
+    pushUndo();
+    const int length = model.song.length;
+    model.song = {};
+    model.song.length = length;
+    for (auto& part : model.parts) part.blocks.clear();
     publishSongPlan();
 }
 

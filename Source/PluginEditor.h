@@ -101,6 +101,7 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void syncValues();
+    void updateModulation();
     int preferredHeight() const;
 
 private:
@@ -351,7 +352,6 @@ public:
     juce::String getTooltip() override;
 
 private:
-    struct Switch;
     float barW() const;
     int laneH() const;
     int lanesTop() const { return 101; }
@@ -378,8 +378,7 @@ private:
     RandomizerProcessor& proc;
     SegmentBar tools { { juce::String::fromUTF8 ("S\xc3\xa9lection"), "Dessin", "Ciseaux" } };
     SegmentBar brush { { "A", "B", "C", "D", "E", "F", "G", "H" } };
-    juce::TextButton autoBtn, exportBtn;
-    std::unique_ptr<Switch> follow;
+    juce::TextButton autoBtn, clearBtn, exportBtn;
     juce::OwnedArray<juce::TextButton> muteBtns, soloBtns;
     int lastSong = -1, lastModel = -1, selTrack = -1, selBlock = -1, numLanes = 0;
     enum Drag { None, Move, ResizeL, ResizeR, Paint, Loop, Curve, Point } drag = None;
@@ -495,7 +494,7 @@ private:
 
     // barre du haut
     juce::ComboBox styleBox;
-    juce::TextButton randomBtn, variationBtn, helpBtn;
+    juce::TextButton randomBtn, variationBtn, helpBtn, playbackModeBtn;
     SegmentBar amountBar { { juce::String::fromUTF8 ("L\xc3\xa9ger"), "Moyen", "Fort" } };
     SegmentBar viewTabs { { "Pistes", "Rack", "Mixeur", "Arrange", "Notes" } };
     IconButton knobsBtn { IconButton::Knobs }, undoBtn { IconButton::Undo }, previewBtn { IconButton::Play };

@@ -127,6 +127,10 @@ struct Module
 inline bool modulatable (const ParamDesc& pd) { return pd.choices.empty() && ! pd.rebuild && ! pd.hidden && pd.max > pd.min; }
 // Réglage en échelle logarithmique (fréquences, temps) : la modulation se compte en octaves
 inline bool logScaled (const ParamDesc& pd) { return pd.min > 0.0f && pd.max / pd.min >= 20.0f; }
+inline float offsetKnob (const ParamDesc& pd, float base, float offset)
+{
+    return clampf (logScaled (pd) ? base * std::exp2 (offset) : base + offset, pd.min, pd.max);
+}
 
 // ============================================================ outils séquence
 inline double divFactor (int idx)

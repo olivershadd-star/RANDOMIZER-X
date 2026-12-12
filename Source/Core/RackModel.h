@@ -102,6 +102,7 @@ struct Part
     int chordModule = -1;        // harmonie jouée (export MIDI des accords)
     bool locked = false, mute = false, glide = false, solo = false;
     bool notesFixed = false;     // notes figées (1.3.0) : RANDOM, VARIATION et LIBERTÉ ne touchent plus aux notes
+    bool stableDrumSound = false;
     bool straightKick = false;  // kick techno sans variations automatiques
     bool midiIn = false;         // jouée par Ableton (1.3.0) : le MIDI du canal (piste + 1) remplace le séquenceur
     std::array<SlotState, kNumSlots> slots;
@@ -527,6 +528,7 @@ struct Model
             if (pt.notesFixed) o.set ("notesFixed", true);
             if (pt.midiIn) o.set ("midiIn", true);
             if (pt.straightKick) o.set ("straightKick", true);
+            if (pt.stableDrumSound) o.set ("stableDrumSound", true);
             o.set ("seed", (double) pt.seed);
             Json sl = Json::array();
             for (auto& s : pt.slots)
@@ -682,6 +684,7 @@ struct Model
             pt.solo = o.get ("solo").num() > 0.5;
             pt.notesFixed = o.get ("notesFixed").num() > 0.5;
             pt.midiIn = o.get ("midiIn").num() > 0.5;
+            pt.stableDrumSound = o.get ("stableDrumSound").num() > 0.5;
             pt.straightKick = pt.role == "KICK" && o.get ("straightKick").num() > 0.5;
             pt.seed = (uint32_t) o.get ("seed").num();
             auto& sl = o.get ("slots");

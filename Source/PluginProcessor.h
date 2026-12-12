@@ -63,6 +63,7 @@ public:
     void setTrackGlide (int track, bool glide);
     void setTrackLevel (int track, float db);
     void setKnob (int module, int param, float value);
+    float getModulatedKnob (int module, int param);
     bool undo();
     bool canUndo() const { return ! undoStack.empty(); }
 
@@ -160,6 +161,7 @@ public:
     int getSongVersion() const { return songVersion; }
     void songUndoPoint();                                   // avant un geste : un seul « Annuler » pour tout le geste
     void setSongOn (bool on);
+    void clearArrangement();
     void setSongLength (int bars);
     void setSongLoop (int start, int end);
     void setBlocks (int track, const std::vector<rr::SongBlock>& blocks);   // sans annulation (voir songUndoPoint)
@@ -226,6 +228,7 @@ private:
     std::atomic<double> previewJump { -1.0 };
     std::atomic<bool> songActive { false };
     int songLastSlot[rr::kMaxTracks] {};
+    bool songWasActive = false;
     int songVersion = 0;
     friend struct SongExportJob;
     juce::ThreadPool exportPool { 1 };
@@ -264,8 +267,8 @@ private:
     rr::Runtime* pending = nullptr;
     bool pendingFresh = false;
 
-    struct Cmd { int type, a, b; float v; rr::Module* ptr = nullptr; };
-    enum CmdType { SetParam, SetMute, SetGlide, SetGlue, ReplaceModule, SetRouteDepth, SetBusParam, SetBusLevel, SetCeiling, SetData };
+    struct Cmd { int type, a, b; float v; rr::Module* ptr = nullptr; int build = 0; };
+    enum CmdType { SetParam, OffsetParam, SetMute, SetGlide, SetGlue, ReplaceModule, SetRouteDepth, SetBusParam, SetBusLevel, SetCeiling, SetData };
     juce::AbstractFifo fifo { 1024 };
     std::array<Cmd, 1024> cmds;
     void post (Cmd c);

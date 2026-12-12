@@ -133,6 +133,17 @@ static void testStraightKicks (const std::vector<Recipe>& styles)
     Recipe recipe;
     recipe.j = Json::parse (R"({"family":"TECHNO"})");
     auto rack = Generator::fromRoles (recipe, 2026u, { "KICK" });
+    const auto drums = Generator::fromRoles (recipe, 2026u, { "CLAP", "HAT", "PERC" });
+    for (const auto& part : drums.parts)
+    {
+        CHECK (part.stableDrumSound && part.routes.empty(), "percussion techno : modulation automatique");
+        for (size_t k = 0; k < part.modules.size(); ++k)
+        {
+            if (part.modules[k] == part.noteModule) continue;
+            for (const auto& slot : part.slots)
+                CHECK (slot.p[k] == part.slots[0].p[k], "percussion techno : timbre différent par variante");
+        }
+    }
     Runtime reference (rack, 12000.0), live (rack, 12000.0);
     reference.surprises = false;
     live.liberty = 1.0f;

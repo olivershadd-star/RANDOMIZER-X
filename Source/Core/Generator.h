@@ -773,7 +773,10 @@ public:
             m.captureSlot (pi, s);
         }
         m.applySlot (pi, 0);
-        slotDepths (m.parts[(size_t) pi], r);
+        const auto& part = m.parts[(size_t) pi];
+        if (std::none_of (part.modules.begin(), part.modules.end(), [&] (int mi)
+            { return m.modules[(size_t) mi].type == "ACID"; }))
+            slotDepths (m.parts[(size_t) pi], r);
     }
 
 private:
@@ -1127,12 +1130,15 @@ private:
         else if (role == "DRONE") dry = buildDrone (m, R, r, pi, seed);
         else dry = buildFx (m, R, r, pi, seed);
         auto& part = m.parts[(size_t) pi];
-        if (part.straightKick)
+        part.stableDrumSound = roleIndex (role) >= 0 && roleIndex (role) <= 5 && isStraightKick (R, "KICK");
+        if (part.stableDrumSound)
         {
             // Le générateur choisit le son une fois. Le rack reste éditable à la main.
             const int out = m.addModule ("OUT", pi, label (role, "sortie"));
             part.outModule = out;
-            m.setParam (out, "LEVEL", R.num ("mix.db.KICK", 0.0f));
+            static constexpr float trim[] = { 0, -1, -3, 3, 1, -7 };
+            m.setParam (out, "TRIM", trim[roleIndex (role)]);
+            m.setParam (out, "LEVEL", R.num ("mix.db." + role, 0.0f));
             if (isStereo (m, dry))
             {
                 m.connect (dry, "L", out, "L");
@@ -2194,14 +2200,6 @@ private:
             m.connect (seq, "GATE", a, "GATE");
             m.connect (seq, "ACC", a, "ACC");
             m.connect (seq, "SLIDE", a, "SLIDE");
-            if (R.chance (r, "bass.acid.lfo", 0.4f))
-            {
-                int l = m.addModule ("LFO", pi, label ("BASS", "LFO cutoff"));
-                m.setRange (l, "RATE", 0, 3, (float) r.below (4));
-                m.setParam (l, "SHAPE", (float) r.pick3 (0, 1, 5));
-                m.setRange (l, "DEPTH", 0.3f, 1.0f, r.range (0.4f, 1.0f));
-                m.connect (l, "OUT", a, "CUT", 0.8f);
-            }
             out = a;
         }
         else if (voice == "fm")
@@ -3199,6 +3197,28 @@ private:
         if (! has ("STEPLFO") || ! has ("MACRO") || ! has ("FOLLOW")) return;
         const std::string role = m.parts[(size_t) pi].role;
         const bool drum = roleIndex (role) <= 5;
+        for (int mi : m.parts[(size_t) pi].modules)
+        {
+            if (m.modules[(size_t) mi].type != "ACID") continue;
+            const auto key = lowerS (role) + ".acid.lfo";
+            if (! R.chance (r, key, 0.55f)) return;
+            const int lfo = m.addModule ("LFO", pi, label (role, "cycle acid"));
+            m.setParam (lfo, "RATE", (float) r.between (4, 8));
+            m.setParam (lfo, "SHAPE", r.chance (0.65f) ? 1.0f : 3.0f);
+            const auto* acid = findModule ("ACID");
+            auto add = [&] (const char* knob, float depth)
+            {
+                ModRoute route;
+                route.src = lfo;
+                route.dst = mi;
+                route.dstParam = acid->param (knob);
+                route.depth.fill (depth);
+                m.parts[(size_t) pi].routes.push_back (route);
+            };
+            add ("CUTOFF", r.range (0.08f, 0.24f));
+            if (r.chance (0.35f)) add ("RES", r.range (0.06f, 0.16f));
+            return;
+        }
         // réglages qu'on peut moduler
         struct Cand { int mod, k; double w; };
         std::vector<Cand> cands;
@@ -3230,7 +3250,8 @@ private:
         }
         if (cands.empty()) return;
         const float amount = R.num ("mod.amount", 1.0f);
-        const auto cr = R.range (r, "mod.count." + role, drum ? 0.6f : 1.5f, drum ? 2.4f : (role == "ATMOS" || role == "DRONE" || role == "FX" ? 5.0f : 4.2f));
+        const bool texture = role == "PAD" || role == "ATMOS" || role == "DRONE" || role == "FX";
+        const auto cr = R.range (r, "mod.count." + role, 0.0f, texture ? 2.5f : 1.8f);
         int n = std::max (0, std::min (6, (int) std::round (cr.v * amount)));
         n = std::min (n, (int) cands.size());
         if (n == 0) return;
@@ -3251,7 +3272,7 @@ private:
         }
         if (sources.empty()) return;
         auto& pt = m.parts[(size_t) pi];
-        const auto dr = R.range (r, "mod.depth", 0.1f, 0.4f);
+        const auto dr = R.range (r, "mod.depth", 0.06f, 0.2f);
         for (int i = 0; i < n && ! cands.empty(); ++i)
         {
             double tot = 0;
@@ -3810,6 +3831,9 @@ private:
                         ms.data[(size_t) (2 + i * 2)] = r.chance (0.6f) ? 1.0f : 0.0f;
                     }
             }
+            // Sur les batteries techno les variantes peuvent modifier le rythme,
+            // et conservent le timbre de la source et les réglages de sortie.
+            if (m.parts[(size_t) pi].stableDrumSound && d->category != "Sequenceurs") continue;
             // réglages
             for (size_t k = 0; k < ms.p.size(); ++k)
             {

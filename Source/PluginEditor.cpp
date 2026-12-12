@@ -258,22 +258,37 @@ void RRLook::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, fl
         g.setColour (s.findColour (juce::Slider::trackColourId));
         g.strokePath (val, st);
     }
-    // anneau de modulation (profondeur de la variante qui joue)
-    const double mod = (double) s.getProperties().getWithDefault ("mod", 0.0);
-    if (std::abs (mod) > 0.01)
+    // Aiguille blanche : réglage de base. Le repère violet suit la valeur jouée.
+    const double live = (double) s.getProperties().getWithDefault ("modulatedPosition", -1.0);
+    if (live >= 0.0)
     {
         const float rm = r * 0.98f;
-        const float a1 = juce::jlimit (start, end, ang + (float) mod * (end - start));
-        juce::Path mp;
-        mp.addCentredArc (c.x, c.y, rm, rm, 0, juce::jmin (ang, a1), juce::jmax (ang, a1), true);
+        const float actual = start + (float) live * (end - start);
         g.setColour (violet);
-        g.strokePath (mp, juce::PathStrokeType (juce::jmax (1.8f, sw * 0.6f), juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        if (std::abs (actual - ang) > 0.01f)
+        {
+            juce::Path mp;
+            mp.addCentredArc (c.x, c.y, rm, rm, 0, juce::jmin (ang, actual), juce::jmax (ang, actual), true);
+            g.strokePath (mp, juce::PathStrokeType (juce::jmax (1.8f, sw * 0.6f), juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        }
+        g.fillEllipse (c.x + rm * std::sin (actual) - 2.0f, c.y - rm * std::cos (actual) - 2.0f, 4.0f, 4.0f);
     }
     g.setColour (cell2.brighter (0.05f));
     g.fillEllipse (juce::Rectangle<float> (ra * 1.1f, ra * 1.1f).withCentre (c));
     const juce::Point<float> tip (c.x + ra * 0.5f * std::sin (ang), c.y - ra * 0.5f * std::cos (ang));
     g.setColour (text);
     g.drawLine ({ c, tip }, juce::jmax (1.8f, sw * 0.7f));
+}
+
+static void updateModulationIndicator (RandomizerProcessor& proc, juce::Slider& knob, int module, int param)
+{
+    if (! knob.isShowing()) return;
+    const auto value = proc.getModulatedKnob (module, param);
+    const double position = std::isfinite (value) ? knob.valueToProportionOfLength (value) : -1.0;
+    auto& props = knob.getProperties();
+    if (std::abs (position - (double) props.getWithDefault ("modulatedPosition", -1.0)) < 0.001) return;
+    props.set ("modulatedPosition", position);
+    knob.repaint();
 }
 
 void RRLook::drawLinearSlider (juce::Graphics& g, int x, int y, int w, int h, float pos, float, float, juce::Slider::SliderStyle style, juce::Slider& s)
@@ -1355,19 +1370,28 @@ RandomizerEditor::RandomizerEditor (RandomizerProcessor& p) : AudioProcessorEdit
     styleInfo.setColour (juce::Label::textColourId, dim);
     styleInfo.setMinimumHorizontalScale (0.85f);
     // tempo du rack (1.3.0) : en gros ; double-clic pour le changer (application seule) ; orange quand Ableton n'est pas dans la plage du style
-    tempoLabel.setFont (titleFont (17.0f));
+    tempoLabel.setFont (titleFont (12.0f));
     tempoLabel.setJustificationType (juce::Justification::centred);
     tempoLabel.setColour (juce::Label::textColourId, text);
     tempoLabel.setColour (juce::Label::backgroundColourId, panel);
     tempoLabel.setColour (juce::Label::outlineColourId, line);
-    tempoLabel.setEditable (false, true, false);
+    tempoLabel.setEditable (true, true, false);
     tempoLabel.onTextChange = [this]
     {
-        const double v = tempoLabel.getText().retainCharacters ("0123456789.").getDoubleValue();
+        const double v = tempoLabel.getText().replaceCharacter (',', '.').retainCharacters ("0123456789.").getDoubleValue();
         if (v >= 40.0 && v <= 250.0) proc.doSetTempo (v);
         updateStyleInfo();
     };
     add (tempoLabel);
+    playbackModeBtn.setButtonText (U ("Boucle"));
+    playbackModeBtn.setClickingTogglesState (true);
+    playbackModeBtn.setTooltip (U ("Change le mode de lecture. En Boucle, la grille et sa courbe de MOUVEMENT sont mises en pause."));
+    playbackModeBtn.onClick = [this]
+    {
+        proc.setSongOn (playbackModeBtn.getToggleState());
+        updateStyleInfo();
+    };
+    add (playbackModeBtn);
     status.setFont (font (11.0f));
     status.setColour (juce::Label::textColourId, dim);
     status.setText (U ("Clique sur ? pour le mode d'emploi. Survole un bouton pour voir ce qu'il fait."), juce::dontSendNotification);
@@ -1517,7 +1541,7 @@ void RandomizerEditor::setView (int v)
     const bool pistes = v == 0, mixer = v == 2, rackView = v == 1, arrangeView = v == 3, notesView = v == 4;
     for (auto& r : rows) { r->refresh(); if (! pistes) r->setVisible (false); }
     for (juce::Component* c : { (juce::Component*) &modeBar, (juce::Component*) &addTrackBtn, (juce::Component*) &noyauBtn, (juce::Component*) &styleInfo,
-                                (juce::Component*) &tempoLabel, (juce::Component*) &soundBtn, (juce::Component*) &notesBtn, (juce::Component*) &fxBtn,
+                                (juce::Component*) &soundBtn, (juce::Component*) &notesBtn, (juce::Component*) &fxBtn,
                                 (juce::Component*) &remakeBtn, (juce::Component*) &cablesBtn, (juce::Component*) &detailView })
         c->setVisible (pistes);
     for (auto* k : keyKnobs) k->setVisible (pistes);
@@ -1577,15 +1601,19 @@ void RandomizerEditor::updateStyleInfo()
     const auto [lo, hi] = proc.styleTempoRange();
     const double host = proc.getHostTempo();
     const bool inAbleton = proc.hostGivesTempo();
-    const bool off = inAbleton && (host < lo - 1.0 || host > hi + 1.0);
-    if (! tempoLabel.isBeingEdited()) tempoLabel.setText (juce::String ((int) std::lround (m.tempo)) + " BPM", juce::dontSendNotification);
+    const bool followingHost = inAbleton && proc.isHostPlaying();
+    const bool off = followingHost && (host < lo - 1.0 || host > hi + 1.0);
+    const auto tempoText = juce::String (m.tempo, m.tempo == std::round (m.tempo) ? 0 : 1);
+    playbackModeBtn.setToggleState (m.song.on, juce::dontSendNotification);
+    playbackModeBtn.setButtonText (m.song.on ? U ("Arrangement") : U ("Boucle"));
+    if (! tempoLabel.isBeingEdited()) tempoLabel.setText (tempoText + " BPM", juce::dontSendNotification);
     tempoLabel.setColour (juce::Label::textColourId, off ? juce::Colours::black : text);
     tempoLabel.setColour (juce::Label::backgroundColourId, off ? accent : panel);
-    tempoLabel.setTooltip (inAbleton
+    tempoLabel.setTooltip (followingHost
         ? (off ? U ("Ce style se joue entre ") + juce::String ((int) lo) + U (" et ") + juce::String ((int) hi) + U (" BPM, mais Ableton est à ") + juce::String ((int) std::lround (host))
                  + U (" BPM : mets le tempo d'Ableton à ") + juce::String ((int) std::lround (m.tempo)) + U (" BPM (un plugin ne peut pas le changer lui-même).")
                : U ("Tempo conseillé pour ce rack. Ableton commande le tempo (") + juce::String ((int) std::lround (host)) + U (" BPM en ce moment)."))
-        : U ("Tempo du rack (style : ") + juce::String ((int) lo) + "-" + juce::String ((int) hi) + U (" BPM). Double-clic pour le changer."));
+        : U ("Tempo du rack (style : ") + juce::String ((int) lo) + "-" + juce::String ((int) hi) + U (" BPM). Clique pour saisir le tempo de lecture locale."));
     if (off && ! tempoOff)
         status.setText (U ("Mets le tempo d'Ableton à ") + juce::String ((int) std::lround (m.tempo)) + U (" BPM : ce style se joue entre ") + juce::String ((int) lo)
                         + U (" et ") + juce::String ((int) hi) + U (" BPM (Ableton est à ") + juce::String ((int) std::lround (host)) + ")", juce::dontSendNotification);
@@ -1645,7 +1673,6 @@ void RandomizerEditor::rebuildDetail()
 
         // boutons clés
         keyTargets = pickKeyParams (m, selectedTrack);
-        const int slot = juce::jlimit (0, kNumSlots - 1, proc.getPlayingSlot (selectedTrack));
         for (size_t i = 0; i < keyTargets.size(); ++i)
         {
             const auto [mi, k] = keyTargets[i];
@@ -1664,13 +1691,10 @@ void RandomizerEditor::rebuildDetail()
             };
             s->setColour (juce::Slider::trackColourId, panelColour);
             s->setValue (proc.getKnob (mi, k), juce::dontSendNotification);
-            float mod = 0;
-            for (auto& r : pt.routes) if (r.dst == mi && r.dstParam == k) mod += r.depth[(size_t) slot];
-            s->getProperties().set ("mod", juce::jlimit (-1.0, 1.0, (double) mod));
             const int mm = mi, kk = k;
             s->onValueChange = [this, s, mm, kk] { proc.setKnob (mm, kk, (float) s->getValue()); };
             s->setTooltip (U (m.modules[(size_t) mi].label.empty() ? m.modules[(size_t) mi].type.c_str() : m.modules[(size_t) mi].label.c_str()) + U (" · ")
-                           + U (pd.label ? pd.label : pd.name) + U ("\nL'anneau violet : la modulation de ce réglage dans la variante qui joue"));
+                           + U (pd.label ? pd.label : pd.name) + U ("\nLe repère violet suit la valeur modulée"));
             keyNames.add (U (pd.label ? pd.label : pd.name).toUpperCase());
             s->setBounds (848 + (int) i * 104, 296, 92, 78);
             s->setVisible (view == 0);
@@ -1725,7 +1749,7 @@ void RandomizerEditor::timerCallback()
     {
         lastSongVersion = proc.getSongVersion();
         undoBtn.setEnabled (proc.canUndo());
-        if (proc.getSong().on != lastSongOn) { lastSongOn = proc.getSong().on; canvas.repaint (980, 8, 80, 44); }
+        if (proc.getSong().on != lastSongOn) { lastSongOn = proc.getSong().on; updateStyleInfo(); canvas.repaint (980, 8, 80, 44); }
     }
     if (view == 2)
     {
@@ -1743,18 +1767,23 @@ void RandomizerEditor::timerCallback()
         const auto& m = proc.getModel();
         if (selectedTrack < (int) m.parts.size())
         {
-            const int slot = juce::jlimit (0, kNumSlots - 1, slots[0]);
             for (int i = 0; i < keyKnobs.size() && i < (int) keyTargets.size(); ++i)
             {
                 const auto [mi, k] = keyTargets[(size_t) i];
                 if (! keyKnobs[i]->isMouseButtonDown()) keyKnobs[i]->setValue (proc.getKnob (mi, k), juce::dontSendNotification);
-                float mod = 0;
-                for (auto& r : m.parts[(size_t) selectedTrack].routes) if (r.dst == mi && r.dstParam == k) mod += r.depth[(size_t) slot];
-                keyKnobs[i]->getProperties().set ("mod", juce::jlimit (-1.0, 1.0, (double) mod));
                 keyKnobs[i]->repaint();
             }
         }
         canvas.repaint (832, 260, 432, 24);
+    }
+    if (view == 0)
+    {
+        for (auto& card : cards) card->updateModulation();
+        for (int i = 0; i < keyKnobs.size() && i < (int) keyTargets.size(); ++i)
+        {
+            const auto [module, param] = keyTargets[(size_t) i];
+            updateModulationIndicator (proc, *keyKnobs[i], module, param);
+        }
     }
     if (++tickCount % 15 == 0) updateStyleInfo();
 }
@@ -1774,7 +1803,9 @@ void RandomizerEditor::layoutCanvas()
 {
     canvas.setBounds (0, 0, designW, designH);
     // barre du haut
-    styleBox.setBounds (142, 10, 168, 40);
+    styleBox.setBounds (142, 6, 168, 28);
+    tempoLabel.setBounds (142, 36, 76, 19);
+    playbackModeBtn.setBounds (224, 36, 86, 19);
     randomBtn.setBounds (318, 10, 112, 40);
     variationBtn.setBounds (438, 12, 96, 36);
     amountBar.setBounds (542, 12, 124, 36);
@@ -1789,8 +1820,7 @@ void RandomizerEditor::layoutCanvas()
     modeBar.setBounds (96, 68, 214, 30);
     addTrackBtn.setBounds (318, 68, 80, 30);
     noyauBtn.setBounds (404, 68, 80, 30);
-    tempoLabel.setBounds (490, 68, 96, 30);
-    styleInfo.setBounds (592, 68, 228, 30);
+    styleInfo.setBounds (490, 68, 330, 30);
     autoLevelBtn.setBounds (16, 68, 170, 30);
     mixInfo.setBounds (194, 68, 626, 30);
     evolveBtn.setBounds (828, 68, 92, 30);
@@ -2106,6 +2136,12 @@ void ModuleCard::syncValues()
 }
 
 
+void ModuleCard::updateModulation()
+{
+    for (int i = 0; i < knobs.size(); ++i)
+        updateModulationIndicator (proc, *knobs[i], module, pidx[(size_t) i]);
+}
+
 // ====================================================================== vue Rack (0.9.0)
 namespace
 {
@@ -2352,26 +2388,21 @@ juce::String RackModule::knobLabel (int param) const
     return paramLabel (desc->params[(size_t) param]);
 }
 
-void RackModule::syncValues (int slot)
+void RackModule::syncValues (int)
 {
-    const auto& m = proc.getModel();
-    slot = juce::jlimit (0, kNumSlots - 1, slot);
     for (int i = 0; i < knobs.size(); ++i)
     {
         const int k = pidx[(size_t) i];
         if (! knobs[i]->isMouseButtonDown()) knobs[i]->setValue (proc.getKnob (module, k), juce::dontSendNotification);
-        float mod = 0;
-        if (track < (int) m.parts.size())
-            for (auto& r : m.parts[(size_t) track].routes) if (r.dst == module && r.dstParam == k) mod += r.depth[(size_t) slot];
-        knobs[i]->getProperties().set ("mod", juce::jlimit (-1.0, 1.0, (double) mod));
         knobs[i]->setTooltip (rack.knobTip (module, k));
-        knobs[i]->repaint();
     }
     repaint();
 }
 
 void RackModule::tick (double pos16, int slot)
 {
+    for (int i = 0; i < knobs.size(); ++i)
+        updateModulationIndicator (proc, *knobs[i], module, pidx[(size_t) i]);
     if (ledKind == 0) return;
     const auto& m = proc.getModel();
     std::vector<float> v;
@@ -3644,30 +3675,6 @@ const char* const kSectionNames[] = { "INTRO", "COUPLET", "MONTÉE", "BREAK", "D
 }
 
 // interrupteur « Suit la lecture d'Ableton »
-struct ArrangeView::Switch : public juce::Component, public juce::SettableTooltipClient
-{
-    RandomizerProcessor& proc;
-    std::function<void()> onToggle;
-    explicit Switch (RandomizerProcessor& p) : proc (p)
-    {
-        setTooltip (U ("Allumé : l'arrange joue le morceau, bloc par bloc, en suivant la lecture d'Ableton (et l'écoute du plugin). "
-                       "Éteint : RANDOMIZER X joue les variantes à la main, comme avant."));
-    }
-    void paint (juce::Graphics& g) override
-    {
-        const bool on = proc.getSong().on;
-        auto sw = juce::Rectangle<float> (2.0f, (float) getHeight() * 0.5f - 7.0f, 26.0f, 14.0f);
-        g.setColour (on ? juce::Colour (0xff4cc27a) : cell2);
-        g.fillRoundedRectangle (sw, 7.0f);
-        g.setColour (bg);
-        g.fillEllipse (on ? sw.getRight() - 12.0f : sw.getX() + 2.0f, sw.getY() + 2.0f, 10.0f, 10.0f);
-        g.setColour (on ? text : soft);
-        g.setFont (font (11.0f));
-        g.drawText (U ("Suit la lecture d'Ableton"), 36, 0, getWidth() - 36, getHeight(), juce::Justification::centredLeft);
-    }
-    void mouseDown (const juce::MouseEvent&) override { proc.setSongOn (! proc.getSong().on); repaint(); if (onToggle) onToggle(); }
-};
-
 ArrangeView::ArrangeView (RandomizerProcessor& p) : proc (p)
 {
     setWantsKeyboardFocus (true);
@@ -3689,17 +3696,16 @@ ArrangeView::ArrangeView (RandomizerProcessor& p) : proc (p)
         refresh();
     };
     addAndMakeVisible (autoBtn);
-    follow = std::make_unique<Switch> (proc);
-    follow->onToggle = [this]
+    clearBtn.setButtonText (U ("Vider la grille"));
+    clearBtn.setTooltip (U ("Efface les blocs, les sections et la courbe de MOUVEMENT. Le rack repasse en Boucle. Annuler restaure la grille."));
+    clearBtn.onClick = [this]
     {
-        bool any = false;
-        for (auto& pt : proc.getModel().parts) any |= ! pt.blocks.empty();
-        if (proc.getSong().on)
-            status (any ? U ("L'arrange joue le morceau : les variantes et les silences suivent les blocs") : U ("L'arrange est vide : appuie sur Structure auto, ou peins des blocs avec l'outil Dessin"));
-        else status (U ("Arrange coupé : RANDOMIZER X joue les variantes à la main"));
-        repaint();
+        proc.clearArrangement();
+        selTrack = selBlock = -1;
+        status (U ("Grille vidée · lecture en boucle"));
+        refresh();
     };
-    addAndMakeVisible (*follow);
+    addAndMakeVisible (clearBtn);
     exportBtn.setButtonText (U ("Exporter le morceau"));
     exportBtn.setTooltip (U ("Rend tout le morceau : un WAV + MIDI par piste, les bus A et B et le mix, dans Documents / ANKS Labs / RANDOMIZER X / Exports"));
     exportBtn.onClick = [this]
@@ -3834,7 +3840,9 @@ void ArrangeView::refresh()
     const auto& m = proc.getModel();
     if (selTrack >= (int) m.parts.size() || (selTrack >= 0 && selBlock >= (int) m.parts[(size_t) selTrack].blocks.size())) selTrack = selBlock = -1;
     layoutHeads();
-    follow->repaint();
+    clearBtn.setEnabled (m.song.on || ! m.song.sections.empty() || ! m.song.movement.empty()
+                         || m.song.loopEnd > m.song.loopStart
+                         || std::any_of (m.parts.begin(), m.parts.end(), [] (const auto& p) { return ! p.blocks.empty(); }));
     repaint();
 }
 
@@ -3874,7 +3882,7 @@ void ArrangeView::resized()
     tools.setBounds (16, 7, 230, 30);
     autoBtn.setBounds (256, 7, 136, 30);
     brush.setBounds (612, 7, 232, 30);
-    follow->setBounds (900, 7, 210, 30);
+    clearBtn.setBounds (950, 7, 160, 30);
     exportBtn.setBounds (1124, 7, 140, 30);
     layoutHeads();
 }
