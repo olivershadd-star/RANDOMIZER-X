@@ -804,6 +804,8 @@ int main()
     // les autres bases. Le passage à la mesure ou variante suivante ne l'annule pas.
     {
         p.setSongOn (false);
+        // le rack du moment dépend des tirages précédents : on s'assure d'avoir une basse à éditer
+        if (p.getModel().partsOfRole ("BASS").empty()) p.doAddTrack ("BASS");
         const auto basses = p.getModel().partsOfRole ("BASS");
         require (! basses.empty(), "Boucle : basse de test");
         if (! basses.empty())
