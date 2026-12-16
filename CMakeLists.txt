@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(RANDOMIZER VERSION 0.2.0 LANGUAGES C CXX)
+project(RANDOMIZER VERSION 0.2.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
@@ -123,11 +123,37 @@ target_sources(RANDOMIZER PRIVATE
     Source/Core/Modules.h
     Source/Core/RackModel.h
     Source/Core/Engine.h
+    Source/Core/Recipe.h
     Source/Core/Generator.h
+    Source/Core/Gen/GenActions.h
+    Source/Core/Gen/GenRecette.h
+    Source/Core/Gen/GenParties.h
+    Source/Core/Gen/GenMoteurs.h
+    Source/Core/Gen/GenBatterie.h
+    Source/Core/Gen/GenMelodie.h
+    Source/Core/Gen/GenTextures.h
+    Source/Core/Gen/GenEffets.h
+    Source/Core/Gen/GenSortie.h
+    Source/Core/Gen/GenVivant.h
     Source/PluginProcessor.h
     Source/PluginProcessor.cpp
+    Source/Processor/ProcCommon.h
+    Source/Processor/ProcActions.cpp
+    Source/Processor/ProcNotes.cpp
+    Source/Processor/ProcArrange.cpp
+    Source/Processor/ProcRack.cpp
+    Source/Processor/ProcMixer.cpp
+    Source/Processor/ProcExport.cpp
     Source/PluginEditor.h
     Source/PluginEditor.cpp
+    Source/Editor/EditorCommon.h
+    Source/Editor/EditorLook.cpp
+    Source/Editor/EditorTracks.cpp
+    Source/Editor/EditorMixer.cpp
+    Source/Editor/EditorModules.cpp
+    Source/Editor/EditorRack.cpp
+    Source/Editor/EditorArrange.cpp
+    Source/Editor/EditorNotes.cpp
     Source/Engines/Engines.h
     Source/Engines/Engines.cpp
     Source/Engines/SurgeModules.cpp

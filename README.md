@@ -1,6 +1,8 @@
-# RANDOMIZER X 0.2.0
+# RANDOMIZER X 0.2.1
 
 Édition expérimentale indépendante qui reprend le moteur et les outils d’édition de Randomizer 1.3. L’arrangement automatique propose plusieurs formes selon la famille du style.
+
+**0.2.1 : rangement du code**, sans changement de son : les mêmes graines donnent exactement les mêmes racks qu'en 0.2.0.
 
 **Nouveau en 0.2.0 : un seul livre de recettes.** Comme MODURAND, chaque style est une recette riche avec un **socle** qui ne bouge jamais, quelques **variantes** complètes, une **ouverture** qui élargit les choix et des **surprises comptées**. Les fragments et les cartes X ne sont plus tirés en vrac à côté : ils arrivent comme surprises, deux au maximum par morceau. Un tirage sonne faux ? Le bouton **Mauvais tirage** le note, et ce mélange sortira moins souvent. Détails plus bas, dans « Le livre de recettes ».
 
@@ -275,6 +277,16 @@ ctest --test-dir build -C Release
 ```
 
 Le moteur (`Source/Core`) n'a pas besoin de JUCE : `randomizer_tests` génère chaque style des dizaines de fois et vérifie le son, les niveaux et la sauvegarde.
+
+Où trouver quoi (0.2.1) :
+
+| Dossier | Contenu |
+|---|---|
+| `Source/Core/Recipe.h` | la recette : lecture des clés, ouverture, fragments, mauvais tirages |
+| `Source/Core/Generator.h` | le générateur : toutes les déclarations, dans l'ordre du tirage |
+| `Source/Core/Gen/` | les corps du générateur, un fichier par tiroir : Actions, Recette, Parties, Moteurs, Batterie, Melodie, Textures, Effets, Sortie, Vivant |
+| `Source/Processor/` | le processeur : actions, notes, arrange, rack, mixeur, export (le cœur audio reste dans `PluginProcessor.cpp`) |
+| `Source/Editor/` | l'interface, une vue par fichier : look, pistes, mixeur, modules, rack, arrange, notes (la fenêtre et la barre du haut restent dans `PluginEditor.cpp`) |
 
 ## Attribution / Paternité
 
