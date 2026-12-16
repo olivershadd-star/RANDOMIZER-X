@@ -1,8 +1,10 @@
-# RANDOMIZER X 0.1.3
+# RANDOMIZER X 0.2.0
 
-Édition expérimentale indépendante qui reprend le moteur et les outils d’édition de Randomizer 1.3. Les banques X de rythmes et de sons s’ajoutent aux tirages historiques. L’arrangement automatique propose également plusieurs formes selon la famille du style.
+Édition expérimentale indépendante qui reprend le moteur et les outils d’édition de Randomizer 1.3. L’arrangement automatique propose plusieurs formes selon la famille du style.
 
-En 0.1.2, les kicks générés des styles Techno, Techno indus comprise, jouent les quatre temps avec le même son dans toutes les variantes. Tu peux toujours modifier la piste à la main.
+**Nouveau en 0.2.0 : un seul livre de recettes.** Comme MODURAND, chaque style est une recette riche avec un **socle** qui ne bouge jamais, quelques **variantes** complètes, une **ouverture** qui élargit les choix et des **surprises comptées**. Les fragments et les cartes X ne sont plus tirés en vrac à côté : ils arrivent comme surprises, deux au maximum par morceau. Un tirage sonne faux ? Le bouton **Mauvais tirage** le note, et ce mélange sortira moins souvent. Détails plus bas, dans « Le livre de recettes ».
+
+Depuis la 0.1.2, les kicks générés des styles Techno, Techno indus comprise, jouent les quatre temps avec le même son dans toutes les variantes. Tu peux toujours modifier la piste à la main.
 
 **Un rack modulaire qui se câble tout seul, pour Ableton Live.** Gratuit, par ANKS Labs.
 
@@ -196,11 +198,22 @@ Depuis la 0.7.0, Plaits peut jouer toutes les pistes, des batteries aux drones, 
 
 MS1, les kits de RMC7 et l'ancien moteur complet de MODULAR ne sont plus tirés par RANDOM. Ils restent dans **Changer le son** (kits) et les racks enregistrés avec les anciennes versions se rechargent.
 
-### Les fragments de recettes
+### Le livre de recettes (0.2.0)
 
-Depuis la 0.7.0, en plus des styles, RANDOMIZER X a des **fragments** : des petites recettes pour une seule piste (« basse FM sale », « métal frappé », « nappe granulaire », « accords Plaits », « drone de peignes »...). À chaque tirage, une piste a une chance sur deux de piocher un fragment qui va avec son rôle et la famille du style : le même style donne des racks bien plus variés. Le fragment tiré s'affiche entre crochets dans la description de la piste.
+Un style est une recette. Depuis la 0.2.0, elle se lit en quatre couches :
 
-Tu peux écrire les tiens : mets-les dans `Documents\ANKS Labs\RANDOMIZER X\Styles\Fragments` (le mode d'emploi est dans [STYLES.md](STYLES.md)).
+| Couche | Ce que c'est | Exemple |
+|---|---|---|
+| **Socle** | ce qui ne se tire jamais autrement : tempo du style, gamme du morceau, mix, et le kick pour la techno | le kick techno joue toujours les pas 1, 5, 9, 13, à fond |
+| **Variante** | une version complète de la recette, tirée **une seule fois pour tout le morceau** ; elle change plusieurs choses ensemble | Techno carrée : *Roulante*, *Bunker*, *Stabs Detroit* (ou la recette de base) |
+| **Ouverture** | un réglage tiré par morceau (0 à 30 % en techno) : il élargit un peu les plages des boutons et rend les choix rares plus probables, sans jamais toucher au socle | 0 % = la recette telle qu'écrite |
+| **Surprises** | de 0 à 2 par morceau, sur des pistes tirées au hasard : un fragment de recette (« basse FM sale »...), une carte son X ou une carte de jeu X | jamais sur le kick techno ni sur une piste verrouillée |
+
+La variante et les surprises du rack s'affichent à côté du beat (survole la ligne pour le détail). Une piste refaite avec le dé garde la variante du morceau.
+
+**Mauvais tirage** : quand un tirage sonne vraiment faux, clique dessus. RANDOMIZER X note le mélange (style, variante, surprises) dans `Documents\ANKS Labs\RANDOMIZER X\MauvaisTirages.json`. Ce mélange sortira de moins en moins souvent, sans jamais être interdit. Le fichier garde aussi la date et la graine de chaque signalement.
+
+Les fragments restent des fichiers : tu peux écrire les tiens dans `Documents\ANKS Labs\RANDOMIZER X\Styles\Fragments` (le mode d'emploi est dans [STYLES.md](STYLES.md)). Ils servent maintenant de réserve de surprises.
 
 ### Les modulations : plus rien n'est figé
 

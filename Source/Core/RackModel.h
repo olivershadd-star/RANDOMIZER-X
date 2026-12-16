@@ -105,6 +105,7 @@ struct Part
     bool stableDrumSound = false;
     bool straightKick = false;  // kick techno sans variations automatiques
     bool midiIn = false;         // jouée par Ableton (1.3.0) : le MIDI du canal (piste + 1) remplace le séquenceur
+    std::string surprise;        // surprise reçue (0.2.0) : "" aucune, "fragment:<nom>", "son", "jeu"
     std::array<SlotState, kNumSlots> slots;
     uint32_t seed = 0;
     std::vector<ModRoute> routes;
@@ -144,6 +145,8 @@ struct Model
     Song song;                    // arrange (1.0.0)
     std::vector<TrackLink> links; // pistes liées (1.2.0)
     std::string beat, beatStyle;  // beat complet tiré pour ce rack (1.3.0) : kick, caisse et hats écrits ensemble ; "-" = motifs libres
+    std::string variante;         // variante de recette tirée pour ce morceau (0.2.0) ; "" = recette de base
+    float ouverture = 0.0f;       // ouverture tirée pour ce morceau (0.2.0) : élargit plages et choix, jamais le socle
 
     Model() { defaultBuses(); }
 
@@ -468,6 +471,8 @@ struct Model
         j.set ("tempo", tempo);
         j.set ("seed", (double) seed);
         if (! beat.empty()) { j.set ("beat", beat); j.set ("beatStyle", beatStyle); }
+        if (! variante.empty()) j.set ("variante", variante);
+        if (ouverture > 0.0f) j.set ("ouverture", (double) ouverture);
         j.set ("clock", clockModule);
         j.set ("harmony", harmonyModule);
         j.set ("glue", (double) glue);
@@ -528,6 +533,7 @@ struct Model
             if (pt.notesFixed) o.set ("notesFixed", true);
             if (pt.midiIn) o.set ("midiIn", true);
             if (pt.straightKick) o.set ("straightKick", true);
+            if (! pt.surprise.empty()) o.set ("surprise", pt.surprise);
             if (pt.stableDrumSound) o.set ("stableDrumSound", true);
             o.set ("seed", (double) pt.seed);
             Json sl = Json::array();
@@ -608,6 +614,8 @@ struct Model
         m.seed = (uint32_t) j.get ("seed").num();
         m.beat = j.get ("beat").str();
         m.beatStyle = j.get ("beatStyle").str();
+        m.variante = j.get ("variante").str();
+        m.ouverture = (float) j.get ("ouverture").num (0.0);
         m.clockModule = (int) j.get ("clock").num (-1);
         m.harmonyModule = (int) j.get ("harmony").num (-1);
         m.glue = (float) j.get ("glue").num (0.4);
@@ -686,6 +694,7 @@ struct Model
             pt.midiIn = o.get ("midiIn").num() > 0.5;
             pt.stableDrumSound = o.get ("stableDrumSound").num() > 0.5;
             pt.straightKick = pt.role == "KICK" && o.get ("straightKick").num() > 0.5;
+            pt.surprise = o.get ("surprise").str();
             pt.seed = (uint32_t) o.get ("seed").num();
             auto& sl = o.get ("slots");
             for (size_t s = 0; s < sl.size() && s < (size_t) kNumSlots; ++s)

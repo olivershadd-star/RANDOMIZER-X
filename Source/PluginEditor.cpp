@@ -726,7 +726,7 @@ void HelpPanel::paint (juce::Graphics& g)
     g.drawText (U ("Comment ça marche"), t.removeFromTop (38.0f), juce::Justification::centredLeft);
     struct Step { const char* title; const char* body; };
     static const Step steps[] = {
-        { "1. Choisis un style et appuie sur RANDOM", "Le rack se construit tout seul : pistes, modules, câbles, réglages, beat. Règle le tempo d'Ableton sur celui affiché (orange = hors du style), puis lance la lecture." },
+        { "1. Choisis un style et appuie sur RANDOM", "Le rack se construit tout seul, en suivant une variante de la recette du style. Règle le tempo d'Ableton sur celui affiché (orange = hors du style). Un tirage sonne faux ? MAUVAIS TIRAGE." },
         { "2. Tes pistes (16 au maximum)", "+ PISTE ajoute une piste, NOYAUX une liste toute faite. Sur chaque ligne : motif, variantes A à H, Nouveau, Verrou, Solo, Muet, Glissé. Clic droit : nouvelles notes, changer le son, pistes liées (pompe, hachée, répond), déplacer, retirer." },
         { "3. Les variantes A à H, LIBERTÉ", "A = l'original, B-C léger, D-E moyen, F-G fort, H allégé. LIBERTÉ fait vivre les motifs (jamais deux tours pareils) et réserve des surprises en fin de phrase." },
         { "4. Retoucher une piste, écrire ses notes", "Clic sur une piste : ses modules, boutons clés et modulations. Double-clic ou onglet Notes : la grille de ses notes, à changer à la main (elles se figent). Ou fais-la jouer par un clip MIDI d'Ableton." },
@@ -1287,6 +1287,10 @@ RandomizerEditor::RandomizerEditor (RandomizerProcessor& p) : AudioProcessorEdit
             selectTrack ((int) proc.getModel().parts.size() - 1);
         });
     };
+    badBtn.setButtonText (U ("Mauvais tirage"));
+    badBtn.setTooltip (U ("Ce tirage sonne faux ? Clique : RANDOMIZER X note ce mélange (style, variante, surprises) et le fera sortir moins souvent, "
+                          "sans jamais l'interdire. Tes signalements sont gardés dans Documents / ANKS Labs / RANDOMIZER X / MauvaisTirages.json"));
+    badBtn.onClick = [this] { status.setText (proc.reportBadDraw(), juce::dontSendNotification); };
     noyauBtn.setButtonText (U ("Noyaux"));
     noyauBtn.setTooltip (U ("Charger une liste de pistes toute faite (ou la tienne), enregistrer tes pistes, ou tout vider"));
     noyauBtn.onClick = [this]
@@ -1395,7 +1399,7 @@ RandomizerEditor::RandomizerEditor (RandomizerProcessor& p) : AudioProcessorEdit
     status.setFont (font (11.0f));
     status.setColour (juce::Label::textColourId, dim);
     status.setText (U ("Clique sur ? pour le mode d'emploi. Survole un bouton pour voir ce qu'il fait."), juce::dontSendNotification);
-    for (juce::Component* c : { (juce::Component*) &modeBar, (juce::Component*) &addTrackBtn, (juce::Component*) &noyauBtn, (juce::Component*) &styleInfo,
+    for (juce::Component* c : { (juce::Component*) &modeBar, (juce::Component*) &addTrackBtn, (juce::Component*) &noyauBtn, (juce::Component*) &badBtn, (juce::Component*) &styleInfo,
                                 (juce::Component*) &evolveBtn, (juce::Component*) &multiBtn, (juce::Component*) &barsBox, (juce::Component*) &exportBtn,
                                 (juce::Component*) &moreBtn, (juce::Component*) &status })
         add (*c);
@@ -1540,7 +1544,7 @@ void RandomizerEditor::setView (int v)
     viewTabs.setSelected (v);
     const bool pistes = v == 0, mixer = v == 2, rackView = v == 1, arrangeView = v == 3, notesView = v == 4;
     for (auto& r : rows) { r->refresh(); if (! pistes) r->setVisible (false); }
-    for (juce::Component* c : { (juce::Component*) &modeBar, (juce::Component*) &addTrackBtn, (juce::Component*) &noyauBtn, (juce::Component*) &styleInfo,
+    for (juce::Component* c : { (juce::Component*) &modeBar, (juce::Component*) &addTrackBtn, (juce::Component*) &noyauBtn, (juce::Component*) &badBtn, (juce::Component*) &styleInfo,
                                 (juce::Component*) &soundBtn, (juce::Component*) &notesBtn, (juce::Component*) &fxBtn,
                                 (juce::Component*) &remakeBtn, (juce::Component*) &cablesBtn, (juce::Component*) &detailView })
         c->setVisible (pistes);
@@ -1596,6 +1600,17 @@ void RandomizerEditor::updateStyleInfo()
       << juce::String ((int) m.parts.size()) << " pistes";
     if (! m.beat.empty() && m.beat != "-")
         if (auto* b = findBeat (m.beat)) s << U (" · beat ") << b->name;
+    int surprises = 0;
+    juce::String surpriseList;
+    for (auto& pt : m.parts)
+        if (! pt.surprise.empty())
+        {
+            ++surprises;
+            const auto at = pt.desc.rfind ("[");
+            surpriseList << "\n  " << U (pt.role.c_str()) << " : " << (at != std::string::npos ? U (pt.desc.substr (at).c_str()) : U (pt.surprise.c_str()));
+        }
+    if (! m.variante.empty()) s << U (" · ") << U (m.variante.c_str());
+    if (surprises > 0) s << U (" · ") << juce::String (surprises) << (surprises > 1 ? U (" surprises") : U (" surprise"));
     styleInfo.setText (s, juce::dontSendNotification);
     // tempo : celui du rack ; dans Ableton, orange quand le projet n'est pas dans la plage du style
     const auto [lo, hi] = proc.styleTempoRange();
@@ -1622,7 +1637,11 @@ void RandomizerEditor::updateStyleInfo()
     {
         const auto& R = st[(size_t) proc.getStyleIndex()];
         styleBox.setTooltip (U (R.name().c_str()) + " : " + U (R.description().c_str()) + U ("\nChoisis un style, puis appuie sur RANDOM."));
-        styleInfo.setTooltip (U ("Rack : ") + U (m.styleName.c_str()) + U ("  ·  style choisi : ") + U (R.description().c_str()));
+        styleInfo.setTooltip (U ("Rack : ") + U (m.styleName.c_str())
+                              + U ("\nVariante : ") + (m.variante.empty() ? U ("recette de base") : U (m.variante.c_str()))
+                              + U ("\nOuverture : ") + juce::String ((int) std::lround (m.ouverture * 100.0f)) + " %"
+                              + U ("\nSurprises : ") + (surprises > 0 ? surpriseList : U ("aucune"))
+                              + U ("\nStyle choisi : ") + U (R.description().c_str()));
     }
     const auto& b = m.buses;
     mixInfo.setText (U ("Bus A : ") + (b[0].type == "REVERB2" ? U ("réverbe Surge") : U ("réverbe")) + U ("   ·   Bus B : delay calé sur le tempo   ·   la colle et le plafond du master sont à droite"),
@@ -1820,7 +1839,8 @@ void RandomizerEditor::layoutCanvas()
     modeBar.setBounds (96, 68, 214, 30);
     addTrackBtn.setBounds (318, 68, 80, 30);
     noyauBtn.setBounds (404, 68, 80, 30);
-    styleInfo.setBounds (490, 68, 330, 30);
+    badBtn.setBounds (490, 68, 106, 30);
+    styleInfo.setBounds (602, 68, 218, 30);
     autoLevelBtn.setBounds (16, 68, 170, 30);
     mixInfo.setBounds (194, 68, 626, 30);
     evolveBtn.setBounds (828, 68, 92, 30);

@@ -163,5 +163,10 @@
     "PERCUSSION": 4,
     "909 STYLE": 2,
     "INDUS": 1
-  }
+  },
+  // 0.2.0 : variantes de la recette (une seule par morceau), ouverture et surprises comptees
+  "ouverture": [0, 0.3],
+  "surprises": {"max": 2, "chance": 0.6},
+  "variante_base": 1,
+  "variantes": [{"nom": "Tribale", "poids": 1, "merge": {"perc": {"seq": {"tomloop": 3, "euclid": 2}, "reso": {"bois": 4, "choc": 1}}, "groove": {"swing": [0.9, 0.08, 0.16]}}}, {"nom": "Impaire", "poids": 1, "merge": {"perc": {"odd": 0.8, "seq": {"euclid": 4, "random": 1}}}}, {"nom": "Ride qui roule", "poids": 0.7, "merge": {"cymbal": {"pattern": {"ride": 5}}, "hat": {"pattern": {"sixteenths": 4, "euclid": 1}}}}]
 }

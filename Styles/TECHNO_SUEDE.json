@@ -226,5 +226,10 @@
     "MINIMAL": 2,
     "PERCUSSION": 3,
     "ANKS KIT": 1
-  }
+  },
+  // 0.2.0 : variantes de la recette (une seule par morceau), ouverture et surprises comptees
+  "ouverture": [0, 0.3],
+  "surprises": {"max": 2, "chance": 0.6},
+  "variante_base": 1,
+  "variantes": [{"nom": "Toms qui tournent", "poids": 1, "merge": {"perc": {"seq": {"tomloop": 5, "euclid": 1}, "tom": 0.9, "melodic": 0.8}}}, {"nom": "Metal et percussions", "poids": 1, "merge": {"perc": {"reso": {"metal": 5, "bois": 1}, "voice": {"reso": 4, "fm": 2, "kit": 1}}, "hat": {"params": {"METAL": [0.7, 1.0]}}}}, {"nom": "Seche et rapide", "poids": 0.8, "merge": {"groove": {"swing": [0.3, 0.02, 0.06]}, "perc": {"params": {"DECAY": [0.04, 0.12]}}, "bass": {"phrase": {"onenote": 3, "techno": 1}}}}]
 }

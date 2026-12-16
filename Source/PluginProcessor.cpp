@@ -178,6 +178,72 @@ void RandomizerProcessor::reloadStyles()
     });
     styleIndex = 0;
     for (size_t i = 0; i < styles.size(); ++i) if (juce::String (styles[i].id()) == currentId) styleIndex = (int) i;
+    loadBadDraws();
+}
+
+// ====================================================================== mauvais tirages (0.2.0)
+// Documents/ANKS Labs/RANDOMIZER X/MauvaisTirages.json : la liste de tes signalements.
+// Chaque signalement garde le style, la variante, les surprises et la graine ; le générateur en tire des poids.
+juce::File RandomizerProcessor::badDrawsFile() const
+{
+    return getUserFolder().getChildFile ("MauvaisTirages.json");
+}
+
+void RandomizerProcessor::loadBadDraws()
+{
+    auto& b = badStore();
+    b.clear();
+    const auto f = badDrawsFile();
+    if (! f.existsAsFile()) return;
+    std::string err;
+    const Json j = Json::parse (f.loadFileAsString().toStdString(), &err);
+    if (! err.empty()) return;
+    const auto& list = j.get ("tirages");
+    for (size_t i = 0; i < list.size(); ++i)
+    {
+        const auto& keys = list[i].get ("cles");
+        for (size_t k = 0; k < keys.size(); ++k) if (keys[k].isString()) b[keys[k].str()]++;
+    }
+}
+
+juce::String RandomizerProcessor::reportBadDraw()
+{
+    if (model.parts.empty() || model.styleId.empty()) return U8 ("Rien à signaler : appuie d'abord sur RANDOM.");
+    const std::string pre = model.styleId + "|" + model.variante;
+    Json keys = Json::array();
+    Json surprises = Json::array();
+    keys.push (Json (pre));
+    for (auto& pt : model.parts)
+        if (! pt.surprise.empty())
+        {
+            keys.push (Json (pre + "|" + pt.surprise));
+            surprises.push (Json (pt.role + " : " + pt.surprise));
+        }
+    const auto f = badDrawsFile();
+    f.getParentDirectory().createDirectory();
+    Json root = Json::object();
+    if (f.existsAsFile())
+    {
+        std::string err;
+        Json old = Json::parse (f.loadFileAsString().toStdString(), &err);
+        if (err.empty() && old.isObject()) root = old;
+    }
+    Json list = root.get ("tirages").isArray() ? root.get ("tirages") : Json::array();
+    Json e = Json::object();
+    e.set ("date", juce::Time::getCurrentTime().toString (true, true).toStdString());
+    e.set ("style", model.styleId);
+    e.set ("variante", model.variante.empty() ? std::string ("base") : model.variante);
+    e.set ("ouverture", (double) model.ouverture);
+    e.set ("graine", (double) model.seed);
+    e.set ("surprises", surprises);
+    e.set ("cles", keys);
+    list.push (e);
+    root.set ("tirages", list);
+    f.replaceWithText (juce::String::fromUTF8 (root.dump (true).c_str()));
+    loadBadDraws();
+    return U8 ("Noté : ce mélange (") + juce::String::fromUTF8 (model.styleName.c_str())
+         + (model.variante.empty() ? juce::String() : U8 (", ") + juce::String::fromUTF8 (model.variante.c_str()))
+         + U8 (") sortira moins souvent. Signalements gardés dans Documents / ANKS Labs / RANDOMIZER X / MauvaisTirages.json");
 }
 
 // ====================================================================== moteur

@@ -130,5 +130,10 @@
   "kits": {
     "909 STYLE": 4,
     "808 STYLE": 2
-  }
+  },
+  // 0.2.0 : variantes de la recette (une seule par morceau), ouverture et surprises comptees
+  "ouverture": [0, 0.3],
+  "surprises": {"max": 2, "chance": 0.6},
+  "variante_base": 1,
+  "variantes": [{"nom": "303 qui hurle", "poids": 1, "merge": {"bass": {"acid": {"RES": [0.8, 0.97], "DRIVE": [0.4, 0.8], "lfo": 0.9}}, "treat": {"dist": {"BASS": 0.6}}}}, {"nom": "Acid ronde", "poids": 1, "merge": {"bass": {"acid": {"RES": [0.45, 0.7]}}, "treat": {"dist": {"BASS": 0.1}}, "send": {"delay": {"BASS": 0.5}}}}, {"nom": "Double acid", "poids": 0.6, "merge": {"lead": {"phrase": {"acid": 4, "stab": 1}, "voice": {"acid": 3, "fm": 1}}}}]
 }

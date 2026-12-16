@@ -184,7 +184,7 @@ static void testExtensions (const std::vector<Recipe>& styles)
         "bass":{"phrase":"techno"},"lead":{"phrase":"stab"},
         "extras":{"play":0,"sound":0,"beat":0}})");
     Recipe expanded = reference;
-    expanded.j.merge (Json::parse (R"({"extras":{"play":1,"sound":1}})"));
+    expanded.j.merge (Json::parse (R"({"extras":{"play":1,"sound":1},"surprises":{"max":7,"chance":1}})"));
     const auto baseline = Generator::fromRoles (reference, 73, roles);
     fragmentStore().erase (std::remove_if (fragmentStore().begin(), fragmentStore().end(),
         [] (const Recipe& f) { return f.j.get ("bank").isString(); }), fragmentStore().end());
@@ -206,7 +206,8 @@ static void testExtensions (const std::vector<Recipe>& styles)
             const auto& seq = rack.modules[(size_t) part.noteModule];
             if (part.desc.find ("[Son X]") != std::string::npos) sounds.insert (part.role);
             if (seq.data != original.modules[(size_t) original.parts[t].noteModule].data) notes.insert (part.role);
-            CHECK (! seq.data.empty() && seq.data[0] >= 1 && seq.data[0] <= 64, "longueur du motif X");
+            if (seq.type == "TRIGSEQ" || seq.type == "STEPSEQ") // TURING et ARP (fragments) écrivent leurs notes autrement
+                CHECK (! seq.data.empty() && seq.data[0] >= 1 && seq.data[0] <= 64, "longueur du motif X (%s %s %s)", part.role.c_str(), seq.type.c_str(), part.surprise.c_str());
             CHECK (restored.modules[(size_t) restored.parts[t].noteModule].data == seq.data, "motif X restaure");
             CHECK (part.slots.size() == kNumSlots, "variantes X");
             for (const auto& slot : part.slots)
@@ -259,6 +260,78 @@ static void testExtensions (const std::vector<Recipe>& styles)
     CHECK (classic && mechanical, "formes classiques ou mecaniques inaccessibles");
 }
 
+// 0.2.0 : socle, variantes de recette, ouverture, surprises comptées, mauvais tirages
+static void testRecettes020 (const std::vector<Recipe>& styles)
+{
+    int checked = 0;
+    for (auto& R : styles)
+    {
+        auto& vs = R.j.get ("variantes");
+        if (vs.size() == 0) continue;
+        ++checked;
+        const int mx = (int) R.num ("surprises.max", 2.0f);
+        std::map<std::string, int> seen;
+        float omax = 0;
+        for (uint32_t seed = 1; seed <= 96; ++seed)
+        {
+            const auto m = Generator::random (R, seed * 2654435761u);
+            seen[m.variante]++;
+            omax = std::max (omax, m.ouverture);
+            int n = 0;
+            for (auto& pt : m.parts)
+            {
+                n += pt.surprise.empty() ? 0 : 1;
+                if (pt.role == "KICK" && Generator::inSocle (R, "kick"))
+                    CHECK (pt.surprise.empty(), "%s : surprise sur le kick du socle", R.id().c_str());
+            }
+            CHECK (n <= mx, "%s : %d surprises (max %d)", R.id().c_str(), n, mx);
+            const auto back = Model::fromJson (Json::parse (m.toJson().dump()));
+            CHECK (back.variante == m.variante && back.toJson().dump() == m.toJson().dump(), "%s : variante non relue", R.id().c_str());
+            // une piste refaite garde la variante du morceau
+            if (! m.parts.empty())
+            {
+                auto m2 = m;
+                Generator::rerollTrack (m2, R, (int) m2.parts.size() - 1, seed + 5);
+                CHECK (m2.variante == m.variante, "%s : variante perdue au reroll", R.id().c_str());
+                int n2 = 0;
+                for (auto& pt : m2.parts) n2 += pt.surprise.empty() ? 0 : 1;
+                CHECK (n2 <= mx, "%s : trop de surprises apres reroll", R.id().c_str());
+            }
+        }
+        CHECK (seen.count ("") > 0, "%s : recette de base jamais tiree", R.id().c_str());
+        for (size_t i = 0; i < vs.size(); ++i)
+            CHECK (seen.count (Generator::varName (vs[i], i)) > 0, "%s : variante %s jamais tiree", R.id().c_str(), Generator::varName (vs[i], i).c_str());
+        auto& oj = R.j.get ("ouverture");
+        if (oj.isArray()) CHECK (omax <= (float) oj[1].num() + 1e-4f, "%s : ouverture hors plage", R.id().c_str());
+
+        // mauvais tirage : une variante signalée sort moins souvent
+        const std::string v0 = Generator::varName (vs[0], 0);
+        badStore()[R.id() + "|" + v0] = 6;
+        int after = 0;
+        for (uint32_t seed = 1; seed <= 96; ++seed) after += Generator::random (R, seed * 2654435761u).variante == v0 ? 1 : 0;
+        badStore().clear();
+        CHECK (after < seen[v0], "%s : le signalement ne change rien (%d puis %d)", R.id().c_str(), seen[v0], after);
+        std::printf ("%-14s variantes :", R.id().c_str());
+        for (auto& kv : seen) std::printf (" %s=%d", kv.first.empty() ? "base" : kv.first.c_str(), kv.second);
+        std::printf (" | ouverture max %.2f\n", omax);
+    }
+    CHECK (checked >= 6, "seulement %d styles avec variantes", checked);
+
+    // Le socle ne bouge pas : une variante qui touche le kick, le tempo ou le mix est ignorée sur ces points
+    Recipe t;
+    t.j = Json::parse (R"({"id":"T","family":"TECHNO","tempo":[[130,130,1]],"kick":{"pattern":"four"},"mix":{"sidechain":0.5},
+        "variante_base":0,"variantes":[{"nom":"v","merge":{"tempo":[[170,170,1]],"kick":{"pattern":"broken"},"mix":{"sidechain":0}}}]})");
+    for (uint32_t seed = 1; seed <= 8; ++seed)
+    {
+        const auto m = Generator::random (t, seed);
+        CHECK (m.variante == "v", "variante forcee");
+        CHECK (m.tempo == 130.0, "le socle tempo a bouge (%.0f)", m.tempo);
+        const auto R2 = Generator::recipeFor (t, m);
+        CHECK (R2.at ("kick.pattern").str() == "four", "le socle kick a bouge");
+        CHECK (R2.at ("mix.sidechain").num() == 0.5, "le socle mix a bouge");
+    }
+}
+
 int main (int argc, char** argv)
 {
     std::vector<std::string> files;
@@ -286,6 +359,7 @@ int main (int argc, char** argv)
     {
         testExtensions (styles);
         testStraightKicks (styles);
+        testRecettes020 (styles);
         std::puts (failures ? "ECHEC DES EXTENSIONS X" : "EXTENSIONS X VALIDEES");
         return failures ? 1 : 0;
     }

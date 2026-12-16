@@ -505,7 +505,7 @@ private:
 
     // barre des pistes
     SegmentBar modeBar { { "Mes pistes", "Le style choisit" } };
-    juce::TextButton addTrackBtn, noyauBtn, multiBtn, evolveBtn, exportBtn;
+    juce::TextButton addTrackBtn, noyauBtn, badBtn, multiBtn, evolveBtn, exportBtn;
     IconButton moreBtn { IconButton::More };
     juce::ComboBox barsBox;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> evolveAttach;

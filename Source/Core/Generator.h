@@ -9,6 +9,7 @@
 #include "Beats.h"
 
 #include <cctype>
+#include <cmath>
 #include <map>
 #include <random>
 
@@ -61,6 +62,20 @@ struct Recipe
 
     float num (const std::string& key, float def) const { auto& v = at (key); return v.isNumber() ? (float) v.num() : def; }
 
+    // Ouverture (0.2.0) : valeur tirée une fois par morceau. Elle élargit les plages et rapproche les poids
+    // des choix rares des choix fréquents. Elle ne touche jamais au socle ni aux réglages globaux.
+    float openness() const { return (float) j.get ("_ouverture").num (0.0); }
+    bool openable (const std::string& key) const
+    {
+        static const char* closed[] = { "master", "mix", "tempo", "key", "reverb", "delay", "bus", "extras", "surprises",
+                                        "variantes", "ouverture", "fragments", "socle", "harmony" };
+        const std::string head = key.substr (0, key.find ('.'));
+        for (auto* c : closed) if (head == c) return false;
+        auto& s = j.get ("_socle");
+        for (size_t i = 0; i < s.size(); ++i) if (s[i].str() == head) return false;
+        return true;
+    }
+
     // Probabilité : nombre 0..1
     bool chance (Rng& r, const std::string& key, float def) const { return r.chance (num (key, def)); }
 
@@ -72,6 +87,14 @@ struct Recipe
         if (v.isArray() && v.size() >= 2) { lo = (float) v[0].num(); hi = (float) v[1].num(); }
         else if (v.isNumber()) { lo = hi = (float) v.num(); }
         if (hi < lo) std::swap (lo, hi);
+        const float f = openness();
+        if (f > 0.0f && hi > lo && openable (key))
+        {
+            const float l0 = lo, h0 = hi, w = (hi - lo) * f * 0.5f;
+            lo -= w; hi += w;
+            if (l0 >= 0.0f) lo = std::max (0.0f, lo);
+            if (l0 >= 0.0f && h0 <= 1.0f) hi = std::min (1.0f, hi);
+        }
         return { lo, hi, r.range (lo, hi) };
     }
 
@@ -84,6 +107,14 @@ struct Recipe
         if (v.isArray()) for (size_t i = 0; i < v.size(); ++i) { if (v[i].isString()) w.emplace_back (v[i].str(), 1.0); }
         else if (v.isObject()) for (auto& kv : v.o) w.emplace_back (kv.first, kv.second.num());
         if (w.empty()) w = defaults;
+        const float f = openness();
+        if (f > 0.0f && w.size() > 1 && openable (key))
+        {
+            double sum = 0; int n = 0;
+            for (auto& e : w) if (e.second > 0) { sum += e.second; ++n; }
+            const double mean = n > 0 ? sum / n : 0.0;
+            for (auto& e : w) if (e.second > 0) e.second = e.second * (1.0 - f) + mean * f; // un choix interdit (0) le reste
+        }
         double total = 0;
         for (auto& e : w) total += std::max (0.0, e.second);
         if (total <= 0) return w.empty() ? std::string() : w.front().first;
@@ -111,6 +142,13 @@ struct Recipe
 inline std::vector<Recipe>& fragmentStore() { static std::vector<Recipe> f; return f; }
 inline bool isFragment (const Json& j) { return j.get ("fragment").isString(); }
 
+// ============================================================ mauvais tirages (0.2.0)
+// Ce que le bouton « Mauvais tirage » a noté : clé → nombre de signalements.
+// Clés : "STYLE|variante" et "STYLE|variante|surprise". Un mélange signalé sort de moins en moins souvent,
+// sans jamais être interdit (le système reste ouvert).
+inline std::map<std::string, int>& badStore() { static std::map<std::string, int> b; return b; }
+inline int badCount (const std::string& k) { auto& b = badStore(); auto it = b.find (k); return it == b.end() ? 0 : it->second; }
+
 // ============================================================ générateur
 class Generator
 {
@@ -121,7 +159,10 @@ public:
     static Model random (const Recipe& base, uint32_t seed, const Model* keepLocked = nullptr)
     {
         Rng r (seed);
-        Recipe R = withAlternates (base, r);
+        Rng rv (seed ^ 0x51a7e5u);
+        std::string variante;
+        float ouverture = 0.0f;
+        Recipe R = drawRecipe (base, r, rv, variante, ouverture);
         Model m;
         bool hasLocked = false;
         if (keepLocked)
@@ -141,14 +182,19 @@ public:
         m.styleId = R.id();
         m.styleName = R.name();
         m.seed = seed;
+        m.variante = variante;
+        m.ouverture = ouverture;
 
-        for (auto& role : partList (R, r))
+        const auto roles = partList (R, r);
+        const auto surprise = surpriseMask (R, roles, m, rv);
+        for (size_t ri = 0; ri < roles.size(); ++ri)
         {
+            const auto& role = roles[ri];
             if ((int) m.parts.size() >= kMaxTracks) break;
             bool lockedRole = false;
             for (auto& pt : m.parts) lockedRole |= (kept (pt) && pt.role == role);
             if (lockedRole) continue;
-            int pi = buildPart (m, R, role, r.next());
+            int pi = buildPart (m, R, role, r.next(), surprise[ri]);
             finishPart (m, R, pi);
         }
         resoundFixed (m, R, r);
@@ -162,7 +208,10 @@ public:
     static Model fromRoles (const Recipe& base, uint32_t seed, std::vector<std::string> roles, const Model* keep = nullptr)
     {
         Rng r (seed);
-        Recipe R = withAlternates (base, r);
+        Rng rv (seed ^ 0x51a7e5u);
+        std::string variante;
+        float ouverture = 0.0f;
+        Recipe R = drawRecipe (base, r, rv, variante, ouverture);
         if ((int) roles.size() > kMaxTracks) roles.resize ((size_t) kMaxTracks);
         Model m;
         bool hasLocked = false;
@@ -178,6 +227,8 @@ public:
         m.styleId = R.id();
         m.styleName = R.name();
         m.seed = seed;
+        m.variante = variante;
+        m.ouverture = ouverture;
         const int n = (int) roles.size();
         std::vector<int> at ((size_t) n, -1);
         if (hasLocked)
@@ -190,9 +241,13 @@ public:
         std::vector<int> todo;
         for (int i = 0; i < n; ++i) if (at[(size_t) i] < 0 && roleIndex (roles[(size_t) i]) >= 0) todo.push_back (i);
         std::stable_sort (todo.begin(), todo.end(), [&] (int a, int b) { return roleIndex (roles[(size_t) a]) < roleIndex (roles[(size_t) b]); });
-        for (int pos : todo)
+        std::vector<std::string> todoRoles;
+        for (int pos : todo) todoRoles.push_back (roles[(size_t) pos]);
+        const auto surprise = surpriseMask (R, todoRoles, m, rv);
+        for (size_t ti = 0; ti < todo.size(); ++ti)
         {
-            const int pi = buildPart (m, R, roles[(size_t) pos], r.next());
+            const int pos = todo[ti];
+            const int pi = buildPart (m, R, roles[(size_t) pos], r.next(), surprise[ti]);
             finishPart (m, R, pi);
             at[(size_t) pos] = pi;
         }
@@ -298,11 +353,12 @@ public:
         if (pi < 0 || pi >= (int) m.parts.size()) return;
         Rng r (seed);
         Recipe R = withAlternates (base, r);
+        forModel (R, base, m);
         const Part old = m.parts[(size_t) pi];
         const float level = old.outModule >= 0 ? m.getParam (old.outModule, "LEVEL") : 0.0f;
         if (old.notesFixed && resoundOne (m, R, r, pi)) { setLevel (m, pi, level); return; }
         m.removePart (pi);
-        const int npi = buildPart (m, R, old.role, r.next());
+        const int npi = buildPart (m, R, old.role, r.next(), trackSurprise (R, m, old.role, seed));
         finishPart (m, R, npi);
         auto& pt = m.parts[(size_t) npi];
         pt.locked = old.locked; pt.mute = old.mute; pt.solo = old.solo; pt.glide = old.glide; pt.midiIn = old.midiIn;
@@ -317,7 +373,8 @@ public:
         Rng r (seed);
         Recipe R = withAlternates (base, r);
         if (m.clockModule < 0) { setupGlobals (m, R, r); m.styleId = R.id(); m.styleName = R.name(); }
-        const int pi = buildPart (m, R, role, r.next());
+        forModel (R, base, m);
+        const int pi = buildPart (m, R, role, r.next(), trackSurprise (R, m, role, seed));
         finishPart (m, R, pi);
         return pi;
     }
@@ -338,12 +395,13 @@ public:
         Rng r (seed);
         Recipe R = withAlternates (base, r);
         if (m.clockModule < 0) setupGlobals (m, R, r);
+        forModel (R, base, m);
         if (mode == Mode::Solo)
             for (int i = (int) m.parts.size() - 1; i >= 0; --i) m.removePart (i);
         if (mode == Mode::Replace)
             for (int i = (int) m.parts.size() - 1; i >= 0; --i)
                 if (m.parts[(size_t) i].role == role && ! m.parts[(size_t) i].locked) m.removePart (i);
-        int pi = buildPart (m, R, role, r.next());
+        int pi = buildPart (m, R, role, r.next(), trackSurprise (R, m, role, seed));
         finishPart (m, R, pi);
     }
 
@@ -469,7 +527,7 @@ public:
     {
         if (pi < 0 || pi >= (int) m.parts.size()) return -1;
         const Part old = m.parts[(size_t) pi];
-        Recipe R = base;
+        Recipe R = recipeFor (base, m);
         R.j.merge (Json::parse (mergeJson));
         R.j.merge (Json::parse ("{\"budget\": 99, \"retired\": 1}")); // choisi à la main : pas de limite de moteurs lourds
         // ce qu'on garde
@@ -512,8 +570,9 @@ public:
 
     // Nouvelles notes, même son (0.8.0) : tire un nouveau motif du même genre de séquenceur et le met
     // à la place de l'ancien, dans les 8 variantes ; le son ne bouge pas. false si impossible.
-    static bool rerollNotes (Model& m, const Recipe& base, int pi, uint32_t seed)
+    static bool rerollNotes (Model& m, const Recipe& base0, int pi, uint32_t seed)
     {
+        const Recipe base = recipeFor (base0, m);
         if (pi < 0 || pi >= (int) m.parts.size()) return false;
         const int nm = m.parts[(size_t) pi].noteModule;
         if (nm < 0 || nm >= (int) m.modules.size()) return false;
@@ -667,8 +726,9 @@ public:
 
     // ---------------------------------------------------------------- Variation
     // Modifie la variante en cours de chaque partie non verrouillée
-    static void variation (Model& m, const Recipe& R, float amount, uint32_t seed, const std::vector<int>& currentSlots)
+    static void variation (Model& m, const Recipe& R0, float amount, uint32_t seed, const std::vector<int>& currentSlots)
     {
+        const Recipe R = recipeFor (R0, m);
         Rng r (seed);
         for (size_t pi = 0; pi < m.parts.size(); ++pi)
         {
@@ -779,8 +839,143 @@ public:
             slotDepths (m.parts[(size_t) pi], r);
     }
 
+    // Recette d'un morceau déjà tiré (0.2.0) : la variante et l'ouverture du morceau, socle protégé
+    static Recipe recipeFor (const Recipe& base, const Model& m)
+    {
+        Recipe R = base;
+        forModel (R, base, m);
+        return R;
+    }
+
+    // Le socle d'une recette (0.2.0) : ce qui ne se tire jamais autrement (ta béchamel).
+    // Par défaut : tempo, gamme, mix ; plus le kick pour la techno.
+    static std::vector<std::string> socleOf (const Recipe& R)
+    {
+        std::vector<std::string> s;
+        auto& js = R.j.get ("socle");
+        if (js.isArray())
+        {
+            for (size_t i = 0; i < js.size(); ++i) if (js[i].isString()) s.push_back (js[i].str());
+            return s;
+        }
+        s = { "tempo", "key", "mix" };
+        if (R.family() == "TECHNO" || R.id() == "INDUS_TECHNO") s.push_back ("kick");
+        return s;
+    }
+
+    static bool inSocle (const Recipe& R, const std::string& what)
+    {
+        for (auto& k : socleOf (R)) if (k == what) return true;
+        return false;
+    }
+
+    // Les variantes de la recette (0.2.0) : "variantes": [{ "nom": "...", "poids": 1, "merge": {...} }]
+    static std::string varName (const Json& v, size_t i) { return v.get ("nom").str ("variante " + std::to_string (i + 1)); }
+
 private:
     // ================================================================ global
+    static void keepSocle (Recipe& out, const Recipe& base)
+    {
+        for (auto& k : socleOf (base)) out.j.set (k, base.j.get (k));
+    }
+
+    static void applyVariante (Recipe& R, const Recipe& base, const std::string& name)
+    {
+        if (name.empty()) return;
+        auto& vs = base.j.get ("variantes");
+        for (size_t i = 0; i < vs.size(); ++i)
+            if (varName (vs[i], i) == name) { R.j.merge (vs[i].get ("merge")); break; }
+        keepSocle (R, base);
+    }
+
+    static void setOpenness (Recipe& R, const Recipe& base, const std::string& variante, float f)
+    {
+        Json s = Json::array();
+        for (auto& k : socleOf (base)) s.push (Json (k));
+        R.j.set ("_socle", s);
+        R.j.set ("_ouverture", (double) f);
+        R.j.set ("_variante", variante);
+    }
+
+    static void forModel (Recipe& R, const Recipe& base, const Model& m)
+    {
+        if (m.styleId != base.id()) { setOpenness (R, base, {}, 0.0f); return; }
+        applyVariante (R, base, m.variante);
+        setOpenness (R, base, m.variante, m.ouverture);
+    }
+
+    // Tire la recette d'un nouveau morceau : variante (une seule, pour tout le morceau) et ouverture.
+    // Ces tirages ont leur propre suite (rv) : une recette sans variante ni ouverture tire comme avant.
+    static Recipe drawRecipe (const Recipe& base, Rng& r, Rng& rv, std::string& variante, float& ouverture)
+    {
+        Recipe R = withAlternates (base, r);
+        variante.clear();
+        auto& vs = base.j.get ("variantes");
+        if (vs.size() > 0)
+        {
+            const std::string sid = base.id();
+            std::vector<std::pair<std::string, double>> w;
+            w.emplace_back (std::string(), std::max (0.0f, base.num ("variante_base", 1.0f)) * std::pow (0.5, badCount (sid + "|")));
+            for (size_t i = 0; i < vs.size(); ++i)
+            {
+                const auto name = varName (vs[i], i);
+                w.emplace_back (name, std::max (0.0, vs[i].get ("poids").num (1.0)) * std::pow (0.5, badCount (sid + "|" + name)));
+            }
+            double tot = 0;
+            for (auto& e : w) tot += e.second;
+            if (tot > 0)
+            {
+                double x = rv.uni() * tot;
+                for (auto& e : w) { x -= e.second; if (x <= 0) { variante = e.first; break; } }
+            }
+        }
+        applyVariante (R, base, variante);
+        ouverture = 0.0f;
+        auto& oj = base.j.get ("ouverture");
+        if (oj.isArray() && oj.size() >= 2) ouverture = rv.range ((float) oj[0].num(), (float) oj[1].num());
+        else if (oj.isNumber()) ouverture = (float) oj.num();
+        ouverture = std::max (0.0f, std::min (1.0f, ouverture));
+        setOpenness (R, base, variante, ouverture);
+        return R;
+    }
+
+    // Les surprises comptées (0.2.0) : de 0 à "surprises.max" par morceau (2 par défaut), sur des pistes
+    // tirées au hasard. Jamais sur le socle (le kick techno) ni sur une piste gardée.
+    static std::vector<bool> surpriseMask (const Recipe& R, const std::vector<std::string>& roles, const Model& m, Rng& rv)
+    {
+        std::vector<bool> mask (roles.size(), false);
+        const int mx = std::max (0, (int) R.num ("surprises.max", 2.0f));
+        const float ch = std::min (1.0f, R.num ("surprises.chance", 0.6f) + R.openness() * 0.3f);
+        int n = 0;
+        for (int i = 0; i < mx; ++i) if (rv.chance (ch)) ++n;
+        std::vector<int> ok;
+        for (size_t i = 0; i < roles.size(); ++i)
+        {
+            if (roles[i] == "KICK" && inSocle (R, "kick")) continue;
+            bool locked = false;
+            for (auto& pt : m.parts) locked |= kept (pt) && pt.role == roles[i];
+            if (! locked) ok.push_back ((int) i);
+        }
+        while (n-- > 0 && ! ok.empty())
+        {
+            const int k = rv.below ((int) ok.size());
+            mask[(size_t) ok[(size_t) k]] = true;
+            ok.erase (ok.begin() + k);
+        }
+        return mask;
+    }
+
+    // Une piste refaite ou ajoutée à la main : une surprise possible, tant que le morceau n'a pas atteint le maximum
+    static bool trackSurprise (const Recipe& R, const Model& m, const std::string& role, uint32_t seed)
+    {
+        if (role == "KICK" && inSocle (R, "kick")) return false;
+        int used = 0;
+        for (auto& pt : m.parts) used += pt.surprise.empty() ? 0 : 1;
+        if (used >= (int) R.num ("surprises.max", 2.0f)) return false;
+        Rng r (seed ^ 0x3c6ef372u);
+        return r.chance (R.num ("surprises.chance", 0.6f) * 0.5f);
+    }
+
     static Recipe withAlternates (const Recipe& base, Rng& r)
     {
         Recipe R = base;
@@ -1001,23 +1196,35 @@ private:
         return compatible[(size_t) draw.below ((int) compatible.size())];
     }
 
+    // Carte de jeu X (surprise "jeu") : si elle ne peut pas jouer sur cette piste, la surprise est rendue
     static void applyPlayCard (Model& m, const Recipe& R, int pi, bool notesOnly)
     {
+        auto& part = m.parts[(size_t) pi];
+        if (part.surprise != "jeu") return;
+        if (tryPlayCard (m, R, pi, notesOnly)) return;
+        part.surprise.clear();
+        const auto at = part.desc.find (" · [Jeu X]");
+        if (at != std::string::npos) part.desc.erase (at, std::string (" · [Jeu X]").size());
+    }
+
+    static bool tryPlayCard (Model& m, const Recipe& R, int pi, bool notesOnly)
+    {
         const auto& part = m.parts[(size_t) pi];
-        if (part.noteModule < 0 || (! notesOnly && R.num ("retired", 0.0f) > 0.5f)) return;
+        if (part.noteModule < 0 || (! notesOnly && R.num ("retired", 0.0f) > 0.5f)) return false;
         auto& seq = m.modules[(size_t) part.noteModule];
         const bool drums = seq.type == "TRIGSEQ";
-        if (! drums && seq.type != "STEPSEQ") return;
+        if (! drums && seq.type != "STEPSEQ") return false;
 
         // Un beat écrit garde ses trois lignes liées. Le reroll peut en détacher la piste choisie.
         if (drums && ! notesOnly && findBeat (m.beat)
-            && (part.role == "KICK" || part.role == "SNARE" || part.role == "CLAP" || part.role == "HAT")) return;
+            && (part.role == "KICK" || part.role == "SNARE" || part.role == "CLAP" || part.role == "HAT")) return false;
 
-        const auto* card = extraCard (R, part.role, "play", part.seed ^ 0x7d21062bu, 0.22f);
-        if (! card || card->get ("type").str() != seq.type) return;
+        if (part.surprise != "jeu") return false; // une carte de jeu n'arrive que comme surprise comptée (0.2.0)
+        const auto* card = extraCard (R, part.role, "play", part.seed ^ 0x7d21062bu, 1.0f);
+        if (! card || card->get ("type").str() != seq.type) return false;
         const auto& steps = card->get ("steps");
         const int div = (int) card->get ("div").num (-1);
-        if (steps.size() == 0 || steps.size() > 64 || (div != 0 && div != 3)) return;
+        if (steps.size() == 0 || steps.size() > 64 || (div != 0 && div != 3)) return false;
 
         auto data = drums ? trigPattern ((int) steps.size(), {}) : emptySteps ((int) steps.size());
         bool hasAttack = false;
@@ -1027,27 +1234,28 @@ private:
             if (drums)
             {
                 const double velocity = step.num (-1);
-                if (velocity < 0 || velocity > 1) return;
+                if (velocity < 0 || velocity > 1) return false;
                 data[i + 1] = (float) velocity;
                 hasAttack |= velocity > 0.01;
             }
             else if (! step.isNull())
             {
-                if (! step.isArray() || step.size() != 3) return;
+                if (! step.isArray() || step.size() != 3) return false;
                 const int semi = (int) step[0].num (100);
                 const int length = (int) step[1].num();
                 const int accent = (int) step[2].num (-1);
                 if (semi < -24 || semi > 24 || length < 1 || i + (size_t) length > steps.size()
-                    || accent < 0 || accent > 1 || data[1 + i * 4] != 0.0f) return;
+                    || accent < 0 || accent > 1 || data[1 + i * 4] != 0.0f) return false;
                 setStep (data, (int) i, semi, accent != 0);
                 for (int held = 1; held < length; ++held) data[1 + (i + (size_t) held) * 4] = 2.0f;
                 hasAttack = true;
             }
         }
-        if (! hasAttack) return;
+        if (! hasAttack) return false;
         seq.data = std::move (data);
         m.setRange (part.noteModule, "DIV", (float) div, (float) div, (float) div);
         m.setRange (part.noteModule, "SWING", 0, 0, 0);
+        return true;
     }
 
     static bool isStraightKick (const Recipe& R, const std::string& role)
@@ -1055,22 +1263,40 @@ private:
         return role == "KICK" && (R.family() == "TECHNO" || R.id() == "INDUS_TECHNO");
     }
 
-    // Tire un fragment pour cette partie (ou aucun) et le mêle à la recette
-    static Recipe withFragment (const Recipe& R, const std::string& role, uint32_t seed, std::string& name)
+    // La surprise d'une partie (0.2.0) : seulement si le morceau lui en a donné une (surprises comptées).
+    // Trois sortes : un fragment de recette, une carte son X, une carte de jeu X (appliquée après la construction).
+    // Les mélanges signalés par « Mauvais tirage » sortent moins souvent.
+    static Recipe withFragment (const Recipe& R, const std::string& role, uint32_t seed, std::string& name, bool surprise, std::string& kind)
     {
         name.clear();
+        kind.clear();
         auto& store = fragmentStore();
-        if (isStraightKick (R, role) || store.empty() || R.num ("retired", 0.0f) > 0.5f) return R; // choix à la main : pas de fragment
-        if (const auto* card = extraCard (R, role, "sound", seed ^ 0xa904aa5du, 0.16f))
-        {
-            Recipe out = R;
-            out.j.merge (card->get ("recipe"));
-            out.j.merge (Json::parse ("{\"plaits\":{\"share\":{\"" + role + "\":0}}}"));
-            name = "Son X";
-            return out;
-        }
+        if (! surprise || isStraightKick (R, role) || store.empty() || R.num ("retired", 0.0f) > 0.5f) return R; // choix à la main : pas de fragment
         Rng r (seed ^ 0x9e3779b9u);
-        if (! r.chance (R.num ("fragments.chance", 0.5f))) return R;
+        const std::string pre = R.id() + "|" + R.j.get ("_variante").str() + "|";
+        const double wFrag = std::max (0.0f, R.num ("surprises.fragment", 2.0f));
+        const double wSon = std::max (0.0f, R.num ("surprises.son", R.num ("extras.sound", 1.0f))) * std::pow (0.6, badCount (pre + "son"));
+        const double wJeu = std::max (0.0f, R.num ("surprises.jeu", R.num ("extras.play", 1.0f))) * std::pow (0.6, badCount (pre + "jeu"));
+        const double tot = wFrag + wSon + wJeu;
+        double x = r.uni() * (tot > 0 ? tot : 1.0);
+        int sort = 0; // 0 fragment, 1 son, 2 jeu
+        if (tot > 0) { if (x < wSon) sort = 1; else if (x < wSon + wJeu) sort = 2; }
+        if (sort == 1)
+            if (const auto* card = extraCard (R, role, "sound", seed ^ 0xa904aa5du, 1.0f))
+            {
+                Recipe out = R;
+                out.j.merge (card->get ("recipe"));
+                out.j.merge (Json::parse ("{\"plaits\":{\"share\":{\"" + role + "\":0}}}"));
+                name = "Son X";
+                kind = "son";
+                return out;
+            }
+        if (sort == 2 && (role == "KICK" || role == "SNARE" || role == "CLAP" || role == "HAT" || role == "PERC" || role == "BASS" || role == "LEAD"))
+        {
+            name = "Jeu X";
+            kind = "jeu";
+            return R;
+        }
         const std::string fam = upper (R.j.get ("family").str());
         std::vector<const Recipe*> cand;
         std::vector<double> wts;
@@ -1097,26 +1323,29 @@ private:
             if (skip) continue;
             double w = j.get ("weight").isNumber() ? j.get ("weight").num() : 1.0;
             w *= R.num ("fragments.weights." + j.get ("fragment").str(), 1.0f);
+            w *= std::pow (0.4, badCount (pre + "fragment:" + j.get ("fragment").str()));
             if (w <= 0) continue;
             cand.push_back (&f);
             wts.push_back (w);
         }
         if (cand.empty()) return R;
-        double tot = 0;
-        for (double w : wts) tot += w;
-        double x = r.uni() * tot;
+        double tw = 0;
+        for (double w : wts) tw += w;
+        double y = r.uni() * tw;
         size_t k = 0;
-        for (; k + 1 < cand.size(); ++k) { x -= wts[k]; if (x <= 0) break; }
+        for (; k + 1 < cand.size(); ++k) { y -= wts[k]; if (y <= 0) break; }
         Recipe out = R;
         out.j.merge (cand[k]->j.get ("recipe"));
+        keepSocle (out, R);
         name = cand[k]->j.get ("name").str (cand[k]->j.get ("fragment").str());
+        kind = "fragment:" + cand[k]->j.get ("fragment").str();
         return out;
     }
 
-    static int buildPart (Model& m, const Recipe& R0, const std::string& role, uint32_t seed)
+    static int buildPart (Model& m, const Recipe& R0, const std::string& role, uint32_t seed, bool surprise = false)
     {
-        std::string fragName;
-        const Recipe R = withFragment (R0, role, seed, fragName);
+        std::string fragName, kind;
+        const Recipe R = withFragment (R0, role, seed, fragName, surprise, kind);
         Rng r (seed);
         int pi = -1, dry = -1;
         if (role == "KICK") dry = buildKick (m, R, r, pi, seed);
@@ -1130,6 +1359,7 @@ private:
         else if (role == "DRONE") dry = buildDrone (m, R, r, pi, seed);
         else dry = buildFx (m, R, r, pi, seed);
         auto& part = m.parts[(size_t) pi];
+        part.surprise = kind;
         part.stableDrumSound = roleIndex (role) >= 0 && roleIndex (role) <= 5 && isStraightKick (R, "KICK");
         if (part.stableDrumSound)
         {

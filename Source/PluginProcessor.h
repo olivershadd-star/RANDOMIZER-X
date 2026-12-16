@@ -50,6 +50,10 @@ public:
     // ---------------------------------------------------------------- actions (fil de l'interface)
     // Les pistes sont numérotées 0 à 15 (= sorties « Piste 1 » à « Piste 16 » dans Ableton)
     void doRandom();
+    // Mauvais tirage (0.2.0) : note le mélange du rack (style, variante, surprises) pour qu'il sorte moins souvent
+    juce::String reportBadDraw();
+    void loadBadDraws();
+    juce::File badDrawsFile() const;
     void doVariation (float amount);
     void doRandomKnobs();
     void doRollTrack (int track);                     // Nouveau : refait cette piste

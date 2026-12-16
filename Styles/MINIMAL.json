@@ -201,5 +201,10 @@
   "kits": {
     "MINIMAL": 4,
     "909 STYLE": 1
-  }
+  },
+  // 0.2.0 : variantes de la recette (une seule par morceau), ouverture et surprises comptees
+  "ouverture": [0, 0.3],
+  "surprises": {"max": 2, "chance": 0.6},
+  "variante_base": 1,
+  "variantes": [{"nom": "Clics", "poids": 1, "merge": {"perc": {"voice": {"fm": 2, "noise": 3}, "params": {"DECAY": [0.015, 0.06]}}, "bass": {"phrase": {"onenote": 4, "techno": 1}}}}, {"nom": "Dub minimal", "poids": 1, "merge": {"chord": {"rhythm": {"dub": 4, "stab": 1}}, "send": {"delay": {"CHORD": 0.8, "PERC": 0.5}}, "space": 0.9}}, {"nom": "Groove decale", "poids": 1, "merge": {"groove": {"swing": [0.9, 0.08, 0.16]}, "grammar": {"conditions": 0.95}}}]
 }

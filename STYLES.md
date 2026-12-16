@@ -114,7 +114,7 @@ Par défaut, Plaits a une part dans toutes les recettes (environ 10 % pour les b
 
 ## Fragments de recettes (depuis 0.7.0)
 
-Un fragment est un petit fichier qui décrit une façon de faire une piste. À chaque tirage d'une piste, RANDOMIZER X peut en piocher un (compatible avec le rôle et la famille du style) et l'ajoute à la recette pour cette piste seulement. Les fragments intégrés sont dans `Styles/Fragments` ; les tiens vont dans `Documents\ANKS Labs\RANDOMIZER X\Styles\Fragments`.
+Un fragment est un petit fichier qui décrit une façon de faire une piste. Depuis la 0.2.0, il arrive comme **surprise comptée** (voir plus bas) : quand une piste reçoit une surprise, RANDOMIZER X peut piocher un fragment compatible avec son rôle et la famille du style, et l'ajoute à la recette pour cette piste seulement. Un fragment ne touche jamais au socle. Les fragments intégrés sont dans `Styles/Fragments` ; les tiens vont dans `Documents\ANKS Labs\RANDOMIZER X\Styles\Fragments`.
 
 ```json
 {
@@ -133,6 +133,28 @@ Un fragment est un petit fichier qui décrit une façon de faire une piste. À c
 ```
 
 Dans un style : `"fragments": { "chance": 0.7, "weights": { "BASS_FM_SALE": 3, "LEAD_SYNC": 0 } }` (chance qu'une piste prenne un fragment, 0.5 par défaut ; poids par fragment, 0 pour l'interdire).
+
+## Le livre de recettes (depuis 0.2.0) : socle, variantes, ouverture, surprises
+
+Toutes ces clés sont facultatives : une recette qui ne les a pas tire comme avant, avec au plus 2 surprises par morceau.
+
+```json
+"socle": ["tempo", "key", "mix", "kick"],    // ce qui ne se tire jamais autrement (par défaut : tempo, key, mix, plus kick pour la famille TECHNO et INDUS_TECHNO)
+"variante_base": 1,                           // poids de la recette telle qu'écrite
+"variantes": [                                // une seule variante est tirée par morceau, elle change plusieurs choses ensemble
+  { "nom": "Roulante", "poids": 1,  "merge": { "bass": { "phrase": { "rolling": 5, "techno": 1 } }, "hat": { "pattern": { "sixteenths": 3 } } } },
+  { "nom": "Bunker",   "poids": 1,  "merge": { "bass": { "cutoff": [100, 350] }, "space": 1.2 } }
+],
+"ouverture": [0, 0.3],                        // tirée par morceau : élargit les plages et rapproche les poids rares des fréquents (jamais le socle)
+"surprises": { "max": 2, "chance": 0.6,       // de 0 à max surprises par morceau, chacune tirée avec cette chance
+               "fragment": 2, "son": 1, "jeu": 1 }   // poids des trois sortes : fragment de recette, carte son X, carte de jeu X
+```
+
+- **Socle** : une variante, une surprise ou un fragment qui écrit dans une clé du socle est ignoré sur ce point. Les surprises ne tombent jamais sur le kick quand il est dans le socle.
+- **Variantes** : `merge` se pose sur la recette comme un fragment (les objets se mêlent clé par clé, les listes et les nombres sont remplacés). La variante tirée est gardée avec le rack : une piste refaite, ajoutée, une VARIATION ou un Changer le son la suivent.
+- **Ouverture** : une plage `[a, b]` s'élargit de `ouverture × moitié de sa largeur` de chaque côté (sans passer sous 0, ni au-dessus de 1 pour une plage 0-1) ; dans un choix pondéré, chaque poids se rapproche de la moyenne. Les réglages globaux (master, mix, tempo, gamme, réverbe, delay, harmonie) ne s'ouvrent pas.
+- **Surprises** : `"son": 0` ou `"extras": { "sound": 0 }` retire les cartes son ; `"jeu": 0` ou `"extras": { "play": 0 }` retire les cartes de jeu. Une carte de jeu qui ne peut pas jouer sur la piste rend sa surprise.
+- **Mauvais tirage** : chaque signalement divise par deux les chances de la variante signalée dans ce style, et réduit celles des surprises qui étaient dans le rack. Les signalements sont dans `Documents\ANKS Labs\RANDOMIZER X\MauvaisTirages.json` (efface le fichier pour repartir de zéro).
 
 ## Modulations (depuis 0.6.0)
 
